@@ -1,0 +1,141 @@
+#!/usr/bin/env python3
+# -*- coding: utf-8 -*-
+"""
+阶段三补充：人工核对配料回写（Python 标准库，无第三方依赖）
+
+用途：
+    组员按 database/manual_ingredient_worklist.csv 逐条搜集配料表，
+    填入「配料原文(请填写)」和「补录来源URL(请填写)」两列，
+    然后运行本脚本，把配料回写到 biz_label，并重算 label_completeness。
+
+可追溯性（对齐 NFR-5 / FR-2.7）：
+    - 原始层 biz_raw_record 保持不变（绝不修改原始数据）
+    - 补录来源写入 biz_label.source_updated_at 的备注中不合适，
+      故单独生成 database/manual_source_log.tsv 记录 label_id -> 补录来源URL
+    - 每条补录在 sys_operation_log 留痕（记录操作人、时间、说明）
+
+安全设计：
+    - 只更新「配料原文」非空的 CSV 行；空行自动跳过
+    - 用事务包裹；校验 label_id 必须对应 ingredient_text 为空的标签，
+      防止误覆盖已有配料
+    - 支持 --dry-run 先预览，确认无误再真正执行
+
+用法：
+    python crawler/apply_manual_ingredients.py --dry-run   # 预览将更新的记录
+    python crawler/apply_manual_ingredients.py             # 执行回写
+"""
+
+import argparse
+import csv
+import datetime as dt
+import os
+import subprocess
+
+BASE = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(BASE)
+MYSQL = r"D:\MySQL\mysql-8.0.29-winx64\bin\mysql.exe"
+DB = "snack_ingredient_screening"
+WORKLIST = os.path.join(ROOT, "database", "manual_ingredient_worklist.csv")
+SOURCE_LOG = os.path.join(ROOT, "database", "manual_source_log.tsv")
+
+
+def mysql_execute(sql):
+    p = subprocess.run(
+        [MYSQL, "-h", "127.0.0.1", "-P", "3307", "-u", "root",
+         "--default-character-set=utf8mb4", "-D", DB],
+        input=sql, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    if p.returncode != 0:
+        raise RuntimeError("SQL 执行失败: %s" % p.stderr.strip())
+    return p.stdout
+
+
+def sql_str(v):
+    if v is None:
+        return "NULL"
+    return "'" + str(v).replace("\\", "\\\\").replace("'", "''") + "'"
+
+
+def load_filled():
+    if not os.path.exists(WORKLIST):
+        raise SystemExit("找不到工作清单: %s" % WORKLIST)
+    filled = []
+    with open(WORKLIST, encoding="utf-8-sig", newline="") as f:
+        reader = csv.DictReader(f)
+        for row in reader:
+            ing = (row.get("配料原文(请填写)") or "").strip()
+            if not ing:
+                continue
+            label_id = (row.get("label_id") or "").strip()
+            if not label_id.isdigit():
+                print("跳过：非法 label_id =", label_id)
+                continue
+            filled.append({
+                "label_id": int(label_id),
+                "name": row.get("产品名称", ""),
+                "ingredient": ing[:4000],
+                "source_url": (row.get("补录来源URL(请填写)") or "").strip(),
+                "note": (row.get("备注") or "").strip(),
+            })
+    return filled
+
+
+def main():
+    ap = argparse.ArgumentParser(description="人工配料回写（事务、可追溯、只填空）")
+    ap.add_argument("--dry-run", action="store_true", help="只预览不执行")
+    args = ap.parse_args()
+
+    filled = load_filled()
+    print("已填写待回写: %d 条" % len(filled))
+    if not filled:
+        print("没有填写任何配料原文。请先在 CSV 的「配料原文(请填写)」列填入内容。")
+        return
+
+    now = dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    lines = ["-- 人工配料回写，由 crawler/apply_manual_ingredients.py 生成",
+             "START TRANSACTION;", ""]
+    log_rows = []
+    for r in filled:
+        # 只更新仍然为空的标签；WHERE 条件防止误覆盖已有配料
+        lines.append(
+            "UPDATE biz_label SET ingredient_text=%s, label_completeness='COMPLETE', "
+            "update_time=NOW() WHERE id=%d AND (ingredient_text IS NULL OR ingredient_text='');"
+            % (sql_str(r["ingredient"]), r["label_id"]))
+        # 营养信息未因补录改变，完整性由后续阶段统一复算；这里仅修正配料标记
+        lines.append(
+            "INSERT INTO sys_operation_log (user_id,action,target_table,target_id,detail,create_time) "
+            "VALUES (1,'MANUAL_INGREDIENT','biz_label',%d,%s,%s);"
+            % (r["label_id"],
+               sql_str("人工补录配料：产品=%s，来源=%s" % (
+                   r["name"][:60], (r["source_url"] or "未填写")[:200])),
+               sql_str(now)))
+        log_rows.append([str(r["label_id"]), r["name"], r["source_url"], r["note"], now])
+        lines.append("")
+
+    lines.append("COMMIT;")
+    sql = "\n".join(lines)
+
+    if args.dry_run:
+        preview = os.path.join(ROOT, "database", "manual_apply_generated.sql")
+        with open(preview, "w", encoding="utf-8") as f:
+            f.write(sql)
+        print("预览 SQL 已写入:", preview)
+        for r in filled:
+            print("  label %d | %s | 配料前40字: %s" % (
+                r["label_id"], r["name"][:20], r["ingredient"][:40]))
+        print("--dry-run：未执行。确认无误后去掉 --dry-run 重新运行。")
+        return
+
+    mysql_execute(sql)
+
+    # 可追溯表：label_id -> 补录来源（独立于原始数据，便于老师核查）
+    with open(SOURCE_LOG, "w", encoding="utf-8-sig", newline="") as f:
+        w = csv.writer(f, delimiter="\t")
+        w.writerow(["label_id", "product_name", "manual_source_url", "note", "applied_at"])
+        w.writerows(log_rows)
+    print("回写完成: %d 条" % len(filled))
+    print("补录来源台账:", SOURCE_LOG)
+    print("提示：回写后请重跑覆盖率验收 SQL 确认配料非空率。")
+
+
+if __name__ == "__main__":
+    main()
