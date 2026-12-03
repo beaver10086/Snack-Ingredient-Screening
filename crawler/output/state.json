@@ -3,9 +3,9 @@
   "page_size": 100,
   "categories": {
     "en:snacks": {
-      "next_page": 2,
+      "next_page": 3,
       "done": true,
-      "pages_done": 1
+      "pages_done": 2
     },
     "en:biscuits": {
       "next_page": 2,
@@ -23,10 +23,20 @@
       "pages_done": 1
     },
     "en:nuts": {
-      "next_page": 1,
-      "done": false,
-      "pages_done": 0
+      "next_page": 2,
+      "done": true,
+      "pages_done": 1
+    },
+    "en:crisps": {
+      "next_page": 2,
+      "done": true,
+      "pages_done": 1
+    },
+    "en:cookies": {
+      "next_page": 2,
+      "done": true,
+      "pages_done": 1
     }
   },
-  "updated_at": "2026-11-26 09:48:51"
+  "updated_at": "2026-11-26 10:20:59"
 }
