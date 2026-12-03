@@ -1,3 +1,6 @@
 node_modules/
 dist/
 *.local
+.idea/
+# 机器生成的导入SQL（体积大、可重跑生成，不入版本库）
+database/import_generated.sql
