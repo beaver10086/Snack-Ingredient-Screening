@@ -1,0 +1,29 @@
+2026-11-26 11:05:19 INFO ================================================================
+2026-11-26 11:05:19 INFO 电商公开详情页采集器（人工 URL 清单 / 补充源）
+2026-11-26 11:05:19 INFO 配置文件：D:\大学\大三上\Snack-Ingredient-Screening\crawler\ec_config.json
+2026-11-26 11:05:19 INFO 输出目录：D:\大学\大三上\Snack-Ingredient-Screening\crawler\output_ec
+2026-11-26 11:05:19 INFO 页面数：1；请求间隔：0.0 秒
+2026-11-26 11:05:19 WARNING 仅访问人工确认的公开商品页；不登录、不绕验证码、不使用代理、不高频抓取
+2026-11-26 11:05:19 INFO ================================================================
+2026-11-26 11:05:19 WARNING robots.txt 不可用（HTTP Error 404: Not Found）；该 URL 为人工挑选，继续单次访问：https://item.m.jd.com/product/4825006.html
+2026-11-26 11:05:20 INFO     请求成功：HTTP 200，用时 0.8 秒，254394 字符
+2026-11-26 11:05:20 INFO [1/1] 完成：https://item.m.jd.com/product/4825006.html；状态 NO_INGREDIENTS_IN_STATIC_HTML；产品名 乐事（Lay's）薯片 爱意满满礼盒630g 零食大礼包 混合口味零食 零食礼盒...
+2026-11-26 11:05:20 INFO ----------------------------------------------------------------
+2026-11-26 11:05:20 INFO 采集结束：新增记录 1 条，累计 1 条
+2026-11-26 11:05:20 INFO 原始页面：D:\大学\大三上\Snack-Ingredient-Screening\crawler\output_ec\raw\pages
+2026-11-26 11:05:20 INFO 结构化结果：D:\大学\大三上\Snack-Ingredient-Screening\crawler\output_ec\ec_products.jsonl
+2026-11-26 11:06:07 INFO ================================================================
+2026-11-26 11:06:07 INFO 电商公开详情页采集器（人工 URL 清单 / 补充源）
+2026-11-26 11:06:07 INFO 配置文件：D:\大学\大三上\Snack-Ingredient-Screening\crawler\ec_config.json
+2026-11-26 11:06:07 INFO 输出目录：D:\大学\大三上\Snack-Ingredient-Screening\crawler\output_ec
+2026-11-26 11:06:07 INFO 页面数：1；请求间隔：0.0 秒
+2026-11-26 11:06:07 WARNING 仅访问人工确认的公开商品页；不登录、不绕验证码、不使用代理、不高频抓取
+2026-11-26 11:06:07 INFO ================================================================
+2026-11-26 11:06:07 INFO 已重置断点/汇总/结果（保留 raw/pages 页面缓存）
+2026-11-26 11:06:07 WARNING robots.txt 不可用（HTTP Error 404: Not Found）；该 URL 为人工挑选，继续单次访问：https://item.m.jd.com/product/4825006.html
+2026-11-26 11:06:07 INFO [1/1] 页面缓存命中：product_e15e5be33af7e9f7.html
+2026-11-26 11:06:07 INFO [1/1] 完成：https://item.m.jd.com/product/4825006.html；状态 NO_INGREDIENTS_IN_STATIC_HTML；产品名 乐事（Lay's）薯片 爱意满满礼盒630g 零食大礼包 混合口味零食 零食礼盒
+2026-11-26 11:06:07 INFO ----------------------------------------------------------------
+2026-11-26 11:06:07 INFO 采集结束：新增记录 1 条，累计 1 条
+2026-11-26 11:06:07 INFO 原始页面：D:\大学\大三上\Snack-Ingredient-Screening\crawler\output_ec\raw\pages
+2026-11-26 11:06:07 INFO 结构化结果：D:\大学\大三上\Snack-Ingredient-Screening\crawler\output_ec\ec_products.jsonl
