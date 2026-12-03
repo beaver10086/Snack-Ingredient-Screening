@@ -1,0 +1,16 @@
+{
+  "products": [
+    {
+      "url": "https://item.m.jd.com/product/4825006.html",
+      "site": "京东",
+      "note": "乐事薯片礼盒（人工挑选的公开商品页示例）"
+    }
+  ],
+  "delay_seconds": 10.0,
+  "timeout_seconds": 30,
+  "max_retries": 3,
+  "backoff_base_seconds": 5.0,
+  "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 16_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/16.0 Mobile/15E148 Safari/604.1 (SnackDB-CourseProject/1.0; student course project; contact: 2482799022@qq.com)",
+  "output_dir": "output_ec",
+  "max_products": 50
+}

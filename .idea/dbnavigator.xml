@@ -1,9 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
+<<<<<<< HEAD
+=======
   <component name="DBNavigator.Project.DDLFileAttachmentManager">
     <mappings />
     <preferences />
   </component>
+>>>>>>> 00d594f5dec13fbb620569fcd859ca022860fd70
   <component name="DBNavigator.Project.DatabaseAssistantManager">
     <assistants />
     <selection-state>
@@ -20,12 +23,16 @@
     <open-files />
   </component>
   <component name="DBNavigator.Project.Settings">
+<<<<<<< HEAD
+    <states />
+=======
     <states>
       <state category="SECRET_STORAGE_MIGRATION">
         <cleaned value="true" />
         <migrated value="true" />
       </state>
     </states>
+>>>>>>> 00d594f5dec13fbb620569fcd859ca022860fd70
     <connections />
     <browser-settings>
       <general>
@@ -202,6 +209,19 @@
     <code-completion-settings>
       <filters>
         <basic-filter>
+<<<<<<< HEAD
+          <user-schema />
+          <public-schema />
+          <any-schema />
+        </basic-filter>
+        <extended-filter>
+          <user-schema />
+          <public-schema />
+          <any-schema />
+        </extended-filter>
+      </filters>
+      <sorting enabled="true" />
+=======
           <filter-element type="RESERVED_WORD" id="keyword" selected="true" />
           <filter-element type="RESERVED_WORD" id="function" selected="true" />
           <filter-element type="RESERVED_WORD" id="parameter" selected="true" />
@@ -386,6 +406,7 @@
         <sorting-element type="RESERVED_WORD" id="function" />
         <sorting-element type="RESERVED_WORD" id="parameter" />
       </sorting>
+>>>>>>> 00d594f5dec13fbb620569fcd859ca022860fd70
       <format>
         <enforce-code-style-case value="true" />
       </format>

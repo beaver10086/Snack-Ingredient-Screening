@@ -1,0 +1,13 @@
+{
+  "announcement_urls": [
+    "https://www.samr.gov.cn/zw/zfxxgk/fdzdgknr/spcjs/art/2026/art_da0f77d908a54a02a7feb68c5ae46aa5.html",
+    "https://www.samr.gov.cn/spcjs/xxfb/art/2021/art_e2f2f308675940a881abcd23d38de6ef.html"
+  ],
+  "title_keywords": ["抽检", "通报", "不合格"],
+  "delay_seconds": 4.0,
+  "timeout_seconds": 30,
+  "max_retries": 4,
+  "backoff_base_seconds": 5.0,
+  "user_agent": "SnackDB-CourseProject/1.0 (student course project; contact: 2482799022@qq.com)",
+  "output_dir": "output_samr"
+}

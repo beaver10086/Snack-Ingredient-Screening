@@ -1,0 +1,12 @@
+{
+  "started_at": "2026-11-26 11:06:07",
+  "finished_at": "2026-11-26 11:06:07",
+  "urls_total": 1,
+  "urls_processed": 1,
+  "new_records": 1,
+  "duplicates": 0,
+  "failed_urls": 0,
+  "skipped_by_robots": 0,
+  "errors": {},
+  "output_dir": "D:\\大学\\大三上\\Snack-Ingredient-Screening\\crawler\\output_ec"
+}
