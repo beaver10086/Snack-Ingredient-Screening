@@ -36,7 +36,16 @@ ROOT = os.path.dirname(BASE)
 MYSQL = r"D:\MySQL\mysql-8.0.29-winx64\bin\mysql.exe"
 DB = "snack_ingredient_screening"
 WORKLIST = os.path.join(ROOT, "database", "manual_ingredient_worklist.csv")
+WORKLIST_XLSX = os.path.join(ROOT, "database", "人工配料补录工作清单.xlsx")
 SOURCE_LOG = os.path.join(ROOT, "database", "manual_source_log.tsv")
+
+
+def pick(value, *names):
+    """兼容 Excel（全角括号）与 CSV（半角括号）两种列名。"""
+    for n in names:
+        if n in value:
+            return value[n]
+    return ""
 
 
 def mysql_execute(sql):
@@ -56,27 +65,46 @@ def sql_str(v):
 
 
 def load_filled():
-    if not os.path.exists(WORKLIST):
-        raise SystemExit("找不到工作清单: %s" % WORKLIST)
+    """优先读 Excel（组员填写的交付物），没有则退回 CSV。"""
+    use_xlsx = os.path.exists(WORKLIST_XLSX)
+    path = WORKLIST_XLSX if use_xlsx else WORKLIST
+    if not os.path.exists(path):
+        raise SystemExit("找不到工作清单: %s 或 %s" % (WORKLIST_XLSX, WORKLIST))
+
     filled = []
-    with open(WORKLIST, encoding="utf-8-sig", newline="") as f:
-        reader = csv.DictReader(f)
-        for row in reader:
-            ing = (row.get("配料原文(请填写)") or "").strip()
-            if not ing:
-                continue
-            label_id = (row.get("label_id") or "").strip()
-            if not label_id.isdigit():
-                print("跳过：非法 label_id =", label_id)
-                continue
-            filled.append({
-                "label_id": int(label_id),
-                "name": row.get("产品名称", ""),
-                "ingredient": ing[:4000],
-                "source_url": (row.get("补录来源URL(请填写)") or "").strip(),
-                "note": (row.get("备注") or "").strip(),
-            })
-    return filled
+    if use_xlsx:
+        try:
+            import openpyxl
+        except ImportError:
+            raise SystemExit("读取 Excel 需要 openpyxl：pip install openpyxl")
+        wb = openpyxl.load_workbook(path, data_only=True)
+        ws = wb["补录清单"]
+        header = [c.value for c in ws[3]]           # 表头在第 3 行
+        for row in ws.iter_rows(min_row=4, values_only=True):  # 数据第 4 行起
+            d = dict(zip(header, row))
+            filled.append(_normalize(d))
+    else:
+        with open(path, encoding="utf-8-sig", newline="") as f:
+            for row in csv.DictReader(f):
+                filled.append(_normalize(row))
+    return [r for r in filled if r is not None]
+
+
+def _normalize(row):
+    ing = str(pick(row, "配料原文(请填写)", "配料原文（请填写）") or "").strip()
+    if not ing or ing == "None":
+        return None
+    label_id = str(pick(row, "label_id") or "").strip()
+    if not label_id.isdigit():
+        print("跳过：非法 label_id =", label_id)
+        return None
+    return {
+        "label_id": int(label_id),
+        "name": str(pick(row, "产品名称") or ""),
+        "ingredient": ing[:4000],
+        "source_url": str(pick(row, "补录来源URL(请填写)", "补录来源URL（请填写）") or "").strip(),
+        "note": str(pick(row, "备注") or "").strip(),
+    }
 
 
 def main():
