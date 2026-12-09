@@ -41,6 +41,7 @@ import datetime as dt
 import os
 import re
 import subprocess
+from difflib import SequenceMatcher
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(BASE)
@@ -63,8 +64,28 @@ SEPARATORS = "、,，;；"
 META_PATTERN = re.compile(
     r"(致敏物质|致敏原|过敏原|产品标准号|执行标准|生产许可证|许可证号|"
     r"保质期|贮存条件|贮存方法|保存方法|生产日期|产品类型|"
-    r"营养成分表|净含量|规格|配料表|本品|生产商|制造商|经销商|"
-    r"地址|电话|服务热线|原产国|产地)")
+    r"营养成分表|营养素参考值|净含量|规格|配料表|本品|生产商|制造商|经销商|"
+    r"地址|电话|服务热线|消费者热线|热线|原产国|产地|"
+    r"食品名称|辐照信息|开袋即食|如对以上|中国大陆地区|"
+    r"此生产线|本生产线|同线生产|可能含|含有微量)")
+
+
+# 尾部残句：清洗后仍粘连在末尾的整句说明，直接判为噪声
+TAIL_NOISE = re.compile(
+    r"(如对以上|请慎食用|请勿食用|消费者热线|服务热线|营养成分表|营养素参考值|"
+    r"贮存|保存|开袋即食|食品名称|产品标准代号|生产日期|委托单位|生产企业|"
+    r"地址|邮编|净含量|保质期)")
+
+# 占位表述：标签写"对应口味的色素""类别成分主料小麦粉"这类含糊说法，
+# 无法落到具体配料，既非真配料也非噪声，单列一档避免污染映射率
+PLACEHOLDER = re.compile(
+    r"^(对应口味的?|类别成分|主料|辅料|其他添加|等)$|"
+    r"(对应口味的?(色素|香精|调味料)|类别成分|主料)")
+
+
+def is_placeholder(name):
+    """标签中的含糊占位表述（"对应口味的色素"），无法归一，单独归类。"""
+    return bool(PLACEHOLDER.search((name or "").strip()))
 
 # 含量标注：可选比较符（含中文写法）+ 数字 + %
 PERCENT_PATTERN = re.compile(
@@ -158,12 +179,18 @@ def mysql_execute(sql):
 
 
 def parse_rows(text, ncols):
-    """解析 mysql --batch 的 TSV 输出（表头在第一行）。"""
+    """解析 mysql --batch 的 TSV 输出（表头在第一行）。
+
+    注意：mysql 对行尾空值不输出制表符，文本 strip 后行尾空列会整段消失，
+    所以这里按 ncols 补齐，避免调用方按下标取列时越界。
+    """
     rows = []
     for line in text.strip().split("\n")[1:]:
         if not line:
             continue
         parts = line.split("\t", ncols - 1)
+        if len(parts) < ncols:
+            parts += [""] * (ncols - len(parts))
         rows.append(["" if v == "NULL" else v for v in parts])
     return rows
 
@@ -208,6 +235,11 @@ def preprocess(text):
           .replace("，", ",").replace("；", ";").replace("：", ":")
           .replace("【", "(").replace("】", ")")
           .replace("[", "(").replace("]", ")"))
+    # 半角/异体顿号（日文环境输入法常见）：U+FF64 ､、U+FE51 ﹑、U+FF0C
+    # 这两种各影响 47 条标签，不统一会导致"全脂奶粉､低聚异麦芽糖"被当成一个配料
+    t = t.replace("\uff64", "、").replace("\ufe51", "、").replace("\u60a4", "、")
+    # 日文句号圈点 U+FF61 ｡ 与中文句号同级，作句末标点处理
+    t = t.replace("\uff61", "。")
     t = re.sub(r"[\r\n\t]+", " ", t)
     # GB 标准名"单，双甘油脂肪酸酯"里的逗号是词内连接符，不是配料分隔符
     t = re.sub(r"单\s*,\s*双", "单双", t)
@@ -346,14 +378,30 @@ def normalize_name(name):
     return n
 
 
-def load_dictionary():
-    """加载标准配料与别名，返回 (exact_map, alias_map, info_map)。
+def normalize_ins(code):
+    """把 "INS 322" "E322" "e-322" 统一成 "322"（小写、无前缀无分隔）。"""
+    c = re.sub(r"[\s\-_]", "", (code or "")).lower()
+    c = re.sub(r"^(ins|e)", "", c)
+    return c.strip(".")
 
-    exact_map: 归一化标准名 -> ingredient_id
-    alias_map: 归一化别名   -> ingredient_id
-    info_map:  ingredient_id -> {type, is_allergen, allergen_type, additive_id}
+
+# 原文直接写编码的形态：INS322 / E 621 / E322
+INS_CODE = re.compile(r"^(?:ins|e)\s*[-_]?\s*(\d{2,4}[a-z]{0,3})$", re.I)
+
+# 归一化名称时残留的修饰尾巴（"植物油․磷脂" 这类全角点分隔）
+DOT_SPLIT = re.compile(r"[․·・]")
+
+
+def load_dictionary():
+    """加载标准配料、别名与添加剂索引。
+
+    返回 (exact_map, alias_map, info_map, ins_map)：
+      exact_map: 归一化标准名 -> ingredient_id
+      alias_map: 归一化别名   -> ingredient_id
+      info_map:  ingredient_id -> {std_name, type, is_allergen, allergen_type, additive_id}
+      ins_map:   归一化 INS/E 号 -> additive_id（如 "322" / "500ii"）
     """
-    exact, alias, info = {}, {}, {}
+    exact, alias, info, ins_map = {}, {}, {}, {}
 
     rows = parse_rows(mysql_query(
         "SELECT id, std_name, ingredient_type, is_allergen, IFNULL(allergen_type,''), "
@@ -378,11 +426,37 @@ def load_dictionary():
         if not r[1].isdigit():
             continue
         alias[normalize_name(r[0])] = int(r[1])
-    return exact, alias, info
+
+    # 添加剂 INS/E 号索引：原文直接写 "INS 322" "E621" 时靠它识别
+    rows = parse_rows(mysql_query(
+        "SELECT id, IFNULL(ins_no,'') FROM biz_additive WHERE deleted=0;"), 2)
+    for r in rows:
+        if not r[0].isdigit() or not r[1].strip():
+            continue
+        aid = int(r[0])
+        code = normalize_ins(r[1])
+        if code:
+            ins_map[code] = aid
+            # INS 500ii 同时登记主号 500，兼容只写大类的情况
+            base = re.sub(r"[a-z]+$", "", code)
+            if base and base != code:
+                ins_map.setdefault(base, aid)
+    return exact, alias, info, ins_map
 
 
-def match_ingredient(raw_name, exact, alias):
-    """返回 (ingredient_id, status, confidence, fail_reason)。"""
+# 未命中时的模糊匹配阈值：低于此值不猜，直接进待确认
+FUZZY_FLOOR = 0.60
+FUZZY_ACCEPT = 0.90      # 高置信模糊匹配仍标 PENDING，只在 fail_reason 里给出候选
+
+
+def match_ingredient(raw_name, exact, alias, ins_map=None, info=None):
+    """返回 (ingredient_id, status, confidence, fail_reason)。
+
+    status:
+      MAPPED      精确/别名命中
+      PENDING     词典未收录（附候选与相似度，供人工确认）
+      UNRECOGNIZED 噪声，不进入待确认队列
+    """
     n = normalize_name(raw_name)
     if not n:
         return None, "UNRECOGNIZED", None, "预处理后名称为空"
@@ -404,15 +478,96 @@ def match_ingredient(raw_name, exact, alias):
             if trimmed in alias:
                 return alias[trimmed], "MAPPED", 0.88, None
 
-    # 4) 未命中：交给 T8 待确认队列
-    return None, "PENDING", None, "词典未收录，待人工确认"
+    # 4) 原文直接写 INS/E 号：先按添加剂号反查挂了该添加剂的配料
+    if ins_map:
+        m = INS_CODE.match(raw_name.strip()) or INS_CODE.match(n)
+        if m:
+            aid = ins_map.get(normalize_ins(m.group(1)))
+            if aid and info:
+                for iid, meta in info.items():
+                    if meta.get("additive_id") == aid:
+                        return iid, "MAPPED", 0.85, None
+            return None, "PENDING", 0.0, "INS/E 号在添加剂库中未建档"
+
+    # 5) 噪声判定：纯符号、单字碎片、明显残句，不入待确认队列
+    if is_noise(n):
+        return None, "UNRECOGNIZED", None, "疑似 OCR 噪声或残句"
+
+    # 5b) 占位表述：标签写"对应口味的色素"这类含糊说法，无法归一
+    if is_placeholder(n):
+        return None, "UNRECOGNIZED", None, "标签为含糊占位表述，无法归一"
+
+    # 6) 模糊匹配：只给候选和相似度，不自动判定，交人工确认
+    best, best_score = None, 0.0
+    for cand, cid in exact.items():
+        if abs(len(cand) - len(n)) > 4:
+            continue
+        s = SequenceMatcher(None, n, cand).ratio()
+        if s > best_score:
+            best, best_score = cand, s
+    if best and best_score >= FUZZY_FLOOR:
+        hint = "词典未收录；最相近：%s(%.2f)，待人工确认" % (best, best_score)
+        return None, "PENDING", round(best_score, 4), hint[:200]
+
+    return None, "PENDING", 0.0, "词典未收录，待人工确认"
+
+
+# 噪声特征：纯符号、切片残留的单字
+NOISE_PATTERNS = (
+    re.compile(r"^[≧≦≥≤<>=<>~～\-—_·\.。、,，;；*#]+$"),   # 纯符号
+    re.compile(r"^[密辛酱汁粉粒片块条丝末丁]$"),             # 典型切分残片
+)
+
+# 单字本身即为合法配料的，不能当噪声（"鱼""蛋"在标签里就是完整配料名）
+SINGLE_CHAR_OK = {"鱼", "蛋", "水", "盐", "糖", "油", "奶", "醋", "姜", "葱", "蒜", "茶"}
+
+
+def is_noise(name):
+    """判定是否属于解析噪声，这类不该进人工待确认队列。"""
+    n = (name or "").strip()
+    if not n:
+        return True
+    if n in SINGLE_CHAR_OK:
+        return False
+    for p in NOISE_PATTERNS:
+        if p.match(n):
+            return True
+    # 常见残句前缀/片段
+    if n in {"量约", "不低于", "不少于", "或", "及", "等", "配料表"}:
+        return True
+    # 尾部说明文字误入配料位（"如对以上配料有不良反应""消费者热线:400..."）
+    if TAIL_NOISE.search(n):
+        return True
+    # 同一片段里混进电商文案/邮箱/广告语（多为清洗未尽的整段尾部文字）
+    if len(n) > 40 and (re.search(r"@|www\.|http|™|®", n) or n.count(" ") > 5):
+        return True
+    return False
 
 
 # ---------------------------------------------------------------------------
 # 解析单条标签
 # ---------------------------------------------------------------------------
 
-def parse_segment(seg, depth, parent_idx, rows, exact, alias):
+def split_concatenated(name, exact, alias):
+    """尝试把粘连的两个配料拆开（"蔗糖脂肪酸酯山梨酸钾" -> 蔗糖脂肪酸酯 + 山梨酸钾）。
+
+    只在整段匹配不到时调用，取"最长前缀"，且要求**两段都能被词典命中**，
+    否则宁可不拆——只按前缀拆会把"二氧化硅其他添加单双甘油脂肪酸酯"这类
+    垃圾文本硬切成一个真配料加一段垃圾，反而制造假数据。
+    """
+    n = normalize_name(name)
+    if len(n) < 4:
+        return None
+    keys = set(exact) | set(alias)
+    for cut in range(len(n) - 2, 1, -1):
+        head, tail = n[:cut], n[cut:]
+        tail_clean = re.sub(r"^[0-9'’\-\.、,，:：()（）]+", "", tail)
+        if head in keys and tail_clean in keys:
+            return head, tail_clean
+    return None
+
+
+def parse_segment(seg, depth, parent_idx, rows, exact, alias, info=None, ins_map=None):
     """递归解析一个配料片段，解析结果追加到 rows。
 
     层级口径（与 test_data.sql 样例一致）：
@@ -429,11 +584,26 @@ def parse_segment(seg, depth, parent_idx, rows, exact, alias):
         pct, rel = pct2, rel2
     name = name.strip()
 
+    # "植物油․磷脂" 这类全角点分隔：拆成两个独立配料
+    if DOT_SPLIT.search(name):
+        pieces = [p.strip() for p in DOT_SPLIT.split(name) if p.strip()]
+        if len(pieces) > 1:
+            for p in pieces:
+                parse_segment(p, depth, parent_idx, rows, exact, alias, info, ins_map)
+            return
+
     form = None
     attach_parent = parent_idx
 
     if name and not is_category(name):
-        iid, status, conf, fail = match_ingredient(name, exact, alias)
+        iid, status, conf, fail = match_ingredient(name, exact, alias, ins_map, info)
+        # 粘连拆分：整段匹配不到、但能切出"已知前缀 + 至少有意义的剩余"时拆成两个配料
+        if status == "PENDING":
+            pieces = split_concatenated(name, exact, alias)
+            if pieces:
+                for p in pieces:
+                    parse_segment(p, depth, parent_idx, rows, exact, alias, info, ins_map)
+                return
         rows.append({
             "raw_name": name[:200],
             "depth": depth,
@@ -457,7 +627,13 @@ def parse_segment(seg, depth, parent_idx, rows, exact, alias):
         child_depth = depth
 
     # 别名注记：括号内是同一物质的英文名/INS 编码，不展开成子行
+    # 例外：纯 INS/E 号且该号能落到一个已知配料时，说明这是"类别(具体添加剂)"写法，
+    # 需要把编码信息回填给父项，让 T5 能关联到添加剂知识库。
     if inner and is_alias_note(inner):
+        if ins_map and rows and INS_CODE.match(inner.strip()):
+            code = normalize_ins(INS_CODE.match(inner.strip()).group(1))
+            if code in ins_map:
+                rows[-1]["ins_code"] = code
         inner = ""
 
     if inner:
@@ -469,7 +645,7 @@ def parse_segment(seg, depth, parent_idx, rows, exact, alias):
                 cleaned.append(s)
         for s in cleaned:
             before = len(rows)
-            parse_segment(s, child_depth, attach_parent, rows, exact, alias)
+            parse_segment(s, child_depth, attach_parent, rows, exact, alias, info, ins_map)
             if form:
                 # 类别前缀只标注直接子项，不能顺着递归传给孙辈
                 for r in rows[before:]:
@@ -477,7 +653,7 @@ def parse_segment(seg, depth, parent_idx, rows, exact, alias):
                         r["form"] = form
 
 
-def parse_label(label_id, product_id, text, exact, alias):
+def parse_label(label_id, product_id, text, exact, alias, info=None, ins_map=None):
     """解析一条标签，返回明细行列表（未分配 position_no 前）。"""
     clean, truncated = preprocess(text)
     if not clean:
@@ -487,7 +663,7 @@ def parse_label(label_id, product_id, text, exact, alias):
     rows = []
     for seg in parts:
         if seg:
-            parse_segment(seg, 1, None, rows, exact, alias)
+            parse_segment(seg, 1, None, rows, exact, alias, info, ins_map)
 
     for i, r in enumerate(rows, 1):
         r["position_no"] = i
@@ -592,6 +768,55 @@ def load_candidates(label_ids, limit, force=False):
     return parse_rows(mysql_query(sql + ";"), 3)
 
 
+PENDING_CSV = os.path.join(ROOT, "database", "待确认配料清单.csv")
+
+
+def export_pending(parsed):
+    """导出待确认配料清单（T8）：按出现频次降序，供人工确认后回写词典。
+
+    输出 UTF-8 BOM 以便 Excel 直接打开不乱码；噪声（UNRECOGNIZED）不进清单。
+    """
+    agg = {}
+    for label_id, product_id, rows in parsed:
+        for r in rows:
+            if r["status"] != "PENDING":
+                continue
+            key = r["raw_name"]
+            a = agg.setdefault(key, {
+                "count": 0, "conf": 0.0, "reason": r["fail_reason"] or "",
+                "samples": set(),
+            })
+            a["count"] += 1
+            if r["confidence"]:
+                a["conf"] = max(a["conf"], r["confidence"])
+            if len(a["samples"]) < 3:
+                a["samples"].add(label_id)
+
+    os.makedirs(os.path.dirname(PENDING_CSV), exist_ok=True)
+    lines = ["序号,待确认配料名,出现次数,最高相似度,判定依据,示例label_id,"
+             "人工确认标准名,确认后是否新增词典"]
+    for i, (name, a) in enumerate(
+            sorted(agg.items(), key=lambda kv: (-kv[1]["count"], kv[0])), 1):
+        lines.append("%d,%s,%d,%.2f,%s,%s,," % (
+            i,
+            _csv_escape(name),
+            a["count"],
+            a["conf"],
+            _csv_escape(a["reason"]),
+            ";".join(str(x) for x in sorted(a["samples"])),
+        ))
+    with open(PENDING_CSV, "w", encoding="utf-8-sig", newline="") as f:
+        f.write("\n".join(lines) + "\n")
+    return len(agg), PENDING_CSV
+
+
+def _csv_escape(s):
+    s = (s or "").replace('"', '""')
+    if any(c in s for c in ',"\n'):
+        return '"%s"' % s
+    return s
+
+
 def main():
     ap = argparse.ArgumentParser(description="阶段四：配料表解析与结构化（幂等增量）")
     ap.add_argument("--dry-run", action="store_true", help="只统计预览，不写 SQL 文件、不执行")
@@ -610,8 +835,9 @@ def main():
 
     label_ids = [int(x) for x in re.split(r"[,\s]+", args.label_id.strip()) if x.isdigit()]
 
-    exact, alias, info = load_dictionary()
-    print("词典: 标准名 %d 条 | 别名 %d 条" % (len(exact), len(alias)))
+    exact, alias, info, ins_map = load_dictionary()
+    print("词典: 标准名 %d 条 | 别名 %d 条 | 添加剂编码 %d 条"
+          % (len(exact), len(alias), len(ins_map)))
 
     candidates = load_candidates(label_ids, args.limit, args.force)
     print("待解析标签: %d 条（%s）" % (
@@ -629,7 +855,7 @@ def main():
             skipped_foreign += 1
             continue
         rows, truncated = parse_label(int(label_id_s), int(product_id_s),
-                                     text, exact, alias)
+                                     text, exact, alias, info, ins_map)
         if truncated:
             truncated_cnt += 1
         if rows:
@@ -651,16 +877,25 @@ def main():
     print("映射: MAPPED %d (%.1f%%) | PENDING %d | UNRECOGNIZED %d"
           % (mapped, 100.0 * mapped / denom, pending, unrecognized))
 
-    # 未映射名称频次（供 T8 生成待确认清单）
-    freq = {}
+    # 未映射名称频次（供 T8 生成待确认清单）；噪声单独统计，不进队列
+    freq, noise_freq = {}, {}
     for _, _, rows in parsed:
         for r in rows:
-            if r["status"] != "MAPPED":
-                freq[r["raw_name"]] = freq.get(r["raw_name"], 0) + 1
+            if r["status"] == "PENDING":
+                key = (r["raw_name"], r["fail_reason"] or "")
+                freq[key] = freq.get(key, 0) + 1
+            elif r["status"] == "UNRECOGNIZED":
+                noise_freq[r["raw_name"]] = noise_freq.get(r["raw_name"], 0) + 1
     if freq:
-        top = sorted(freq.items(), key=lambda kv: (-kv[1], kv[0]))[:10]
-        print("未映射高频片段 Top%d: %s" % (
-            len(top), "、".join("%s(%d)" % (k, v) for k, v in top)))
+        top = sorted(freq.items(), key=lambda kv: (-kv[1], kv[0][0]))[:10]
+        print("待确认高频 Top%d: %s" % (
+            len(top), "、".join("%s(%d)" % (k[0], v) for k, v in top)))
+    if noise_freq:
+        print("判定为噪声（不入待确认队列）%d 种: %s"
+              % (len(noise_freq), "、".join(list(noise_freq)[:10])))
+
+    n_pending, csv_path = export_pending(parsed)
+    print("待确认清单: %d 种 -> %s" % (n_pending, csv_path))
 
     if args.dry_run:
         print("--dry-run：未写 SQL 文件，未执行入库。")

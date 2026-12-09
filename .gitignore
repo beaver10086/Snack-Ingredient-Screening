@@ -15,3 +15,5 @@ database/parse_generated.sql
 # Excel 生成中间目录、空模板备份（交付物是填好的 xlsx 本身）
 database/.人工配料补录清单.ref/
 database/人工配料补录工作清单_空模板备份.xlsx
+# 本地工作目录（含个人环境信息、机器相关笔记，不入版本库）
+.workbuddy/
