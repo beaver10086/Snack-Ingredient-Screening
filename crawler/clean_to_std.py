@@ -39,8 +39,38 @@ from difflib import SequenceMatcher
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(BASE)
-MYSQL = r"D:\MySQL\mysql-8.0.29-winx64\bin\mysql.exe"
-DB = "snack_ingredient_screening"
+# 数据库连接配置：优先读环境变量，未设置时保持原开发机默认值，
+# 因此其他成员不配置也能照常运行；换机只需设置环境变量或传命令行参数。
+MYSQL = os.environ.get("SNACK_MYSQL", r"D:\MySQL\mysql-8.0.29-winx64\bin\mysql.exe")
+DB = os.environ.get("SNACK_DB", "snack_ingredient_screening")
+DB_HOST = os.environ.get("SNACK_DB_HOST", "127.0.0.1")
+DB_PORT = os.environ.get("SNACK_DB_PORT", "3307")
+DB_USER = os.environ.get("SNACK_DB_USER", "root")
+DB_PASSWORD = os.environ.get("SNACK_DB_PASSWORD", "")
+
+
+def mysql_env():
+    """有密码时通过 MYSQL_PWD 传给子进程，避免明文出现在命令行。"""
+    if not DB_PASSWORD:
+        return None
+    env = dict(os.environ)
+    env["MYSQL_PWD"] = DB_PASSWORD
+    return env
+
+
+def apply_db_args(args):
+    """命令行参数覆盖环境变量；未传参数时保持当前值。"""
+    global MYSQL, DB_HOST, DB_PORT, DB_USER, DB_PASSWORD
+    if getattr(args, "mysql", None):
+        MYSQL = args.mysql
+    if getattr(args, "host", None):
+        DB_HOST = args.host
+    if getattr(args, "port", None):
+        DB_PORT = args.port
+    if getattr(args, "user", None):
+        DB_USER = args.user
+    if getattr(args, "password", None):
+        DB_PASSWORD = args.password
 SQL_FILE = os.path.join(ROOT, "database", "clean_generated.sql")
 
 # 数据源 ID（与 biz_data_source 一致）
@@ -76,12 +106,13 @@ HTML_TAG = re.compile(r"<[^>]+>")
 # ---------------------------------------------------------------------------
 def mysql_query(sql, batched=True):
     """执行只读查询，返回文本输出。"""
-    cmd = [MYSQL, "-h", "127.0.0.1", "-P", "3307", "-u", "root",
+    cmd = [MYSQL, "-h", DB_HOST, "-P", str(DB_PORT), "-u", DB_USER,
            "--default-character-set=utf8mb4", "-D", DB, "-e", sql]
     if batched:
         cmd.insert(5, "--batch")
         cmd.insert(6, "--raw")
-    p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    p = subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8",
+                       errors="replace", env=mysql_env())
     if p.returncode != 0:
         raise RuntimeError("MySQL 查询失败: %s\nSQL: %s" % (p.stderr.strip(), sql[:200]))
     return p.stdout
@@ -90,9 +121,10 @@ def mysql_query(sql, batched=True):
 def mysql_execute(sql):
     """执行 SQL 脚本。"""
     p = subprocess.run(
-        [MYSQL, "-h", "127.0.0.1", "-P", "3307", "-u", "root",
+        [MYSQL, "-h", DB_HOST, "-P", str(DB_PORT), "-u", DB_USER,
          "--default-character-set=utf8mb4", "-D", DB],
-        input=sql, capture_output=True, text=True, encoding="utf-8", errors="replace")
+        input=sql, capture_output=True, text=True, encoding="utf-8", errors="replace",
+        env=mysql_env())
     if p.returncode != 0:
         raise RuntimeError("SQL 执行失败: %s" % p.stderr.strip())
     return p.stdout
@@ -489,7 +521,13 @@ def build_sql(records, products, brands, categories, labels, new_brands):
 def main():
     ap = argparse.ArgumentParser(description="阶段三：原始数据 -> 标准层（幂等增量）")
     ap.add_argument("--sql-only", action="store_true", help="只生成 SQL，不执行")
+    ap.add_argument("--mysql", default=None, help="mysql.exe 路径（覆盖 SNACK_MYSQL）")
+    ap.add_argument("--host", default=None, help="数据库主机（默认 127.0.0.1）")
+    ap.add_argument("--port", default=None, help="数据库端口（默认 3307）")
+    ap.add_argument("--user", default=None, help="数据库用户（默认 root）")
+    ap.add_argument("--password", default=None, help="数据库密码（默认空）")
     args = ap.parse_args()
+    apply_db_args(args)
 
     raws, products, brands, categories, labels = load_state()
     skipped_samr = sum(1 for r in raws if len(r) >= 2 and r[1] == str(SRC_SAMR))
