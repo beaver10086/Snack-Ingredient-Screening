@@ -10,6 +10,8 @@ database/clean_generated.sql
 database/manual_apply_generated.sql
 # 阶段九备份产物（可重跑生成，体积大）
 database/engineering_evidence/backup_full.sql
+# 解析器生成的 SQL（可重跑生成，不入版本库）
+database/parse_generated.sql
 # Excel 生成中间目录、空模板备份（交付物是填好的 xlsx 本身）
 database/.人工配料补录清单.ref/
 database/人工配料补录工作清单_空模板备份.xlsx

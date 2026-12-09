@@ -30,8 +30,14 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent          # frontend/
 CRAWLER = ROOT / "crawler"
-DEFAULT_MYSQL = r"D:\MySQL\mysql-8.0.29-winx64\bin\mysql.exe"
-DB = "snack_ingredient_screening"
+# 数据库连接配置：优先读环境变量，未设置时保持原开发机默认值，
+# 因此其他成员不配置也能照常运行；换机只需设置环境变量或传命令行参数。
+DEFAULT_MYSQL = os.environ.get("SNACK_MYSQL", r"D:\MySQL\mysql-8.0.29-winx64\bin\mysql.exe")
+DB = os.environ.get("SNACK_DB", "snack_ingredient_screening")
+DEFAULT_HOST = os.environ.get("SNACK_DB_HOST", "127.0.0.1")
+DEFAULT_PORT = os.environ.get("SNACK_DB_PORT", "3307")
+DEFAULT_USER = os.environ.get("SNACK_DB_USER", "root")
+DEFAULT_PASSWORD = os.environ.get("SNACK_DB_PASSWORD", "")
 
 SOURCE_OFF, SOURCE_SAMR, SOURCE_EC = 1, 2, 3
 
@@ -191,10 +197,10 @@ def main():
     ap.add_argument("--sql-only", action="store_true", help="只生成 SQL 文件，不执行")
     ap.add_argument("--sql-file", default=str(ROOT / "database" / "import_generated.sql"), help="SQL 输出路径")
     ap.add_argument("--mysql", default=DEFAULT_MYSQL, help="mysql.exe 路径")
-    ap.add_argument("--host", default="127.0.0.1")
-    ap.add_argument("--port", default="3307")
-    ap.add_argument("--user", default="root")
-    ap.add_argument("--password", default="")
+    ap.add_argument("--host", default=DEFAULT_HOST)
+    ap.add_argument("--port", default=DEFAULT_PORT)
+    ap.add_argument("--user", default=DEFAULT_USER)
+    ap.add_argument("--password", default=DEFAULT_PASSWORD)
     args = ap.parse_args()
 
     print("生成导入 SQL ...")
