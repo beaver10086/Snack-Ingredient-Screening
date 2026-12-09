@@ -19,24 +19,73 @@
 用法：
     python crawler/engineering_verify.py            # 执行全部验证
     python crawler/engineering_verify.py --keep-temp # 保留临时恢复库供人工核查
+
+连接配置（与阶段二三脚本一致）：
+    优先读环境变量 SNACK_MYSQL / SNACK_MYSQLDUMP / SNACK_DB / SNACK_DB_HOST /
+    SNACK_DB_PORT / SNACK_DB_USER / SNACK_DB_PASSWORD，未设置时回落到原开发机
+    默认值（D:\\MySQL\\mysql-8.0.29-winx64 + 3307），因此其他成员无需任何配置。
+    密码通过 MYSQL_PWD 传给子进程，不出现在命令行参数中。
 """
 
 import argparse
 import datetime as dt
 import os
+import re
 import subprocess
 import sys
 
 BASE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(BASE)
-MYSQL = r"D:\MySQL\mysql-8.0.29-winx64\bin\mysql.exe"
-MYSQLDUMP = r"D:\MySQL\mysql-8.0.29-winx64\bin\mysqldump.exe"
-HOST, PORT, USER, DB = "127.0.0.1", "3307", "root", "snack_ingredient_screening"
+# 数据库连接配置：优先读环境变量，未设置时保持原开发机默认值，
+# 因此其他成员不配置也能照常运行；换机只需设置环境变量或传命令行参数。
+MYSQL = os.environ.get("SNACK_MYSQL", r"D:\MySQL\mysql-8.0.29-winx64\bin\mysql.exe")
+MYSQLDUMP = os.environ.get(
+    "SNACK_MYSQLDUMP",
+    os.path.join(os.path.dirname(MYSQL), "mysqldump.exe"))
+HOST = os.environ.get("SNACK_DB_HOST", "127.0.0.1")
+PORT = os.environ.get("SNACK_DB_PORT", "3307")
+USER = os.environ.get("SNACK_DB_USER", "root")
+DB = os.environ.get("SNACK_DB", "snack_ingredient_screening")
+DB_PASSWORD = os.environ.get("SNACK_DB_PASSWORD", "")
 TEMP_DB = "snack_verify_restore"
 EVIDENCE = os.path.join(ROOT, "database", "engineering_evidence")
 TEST_BARCODE = "ENGVERIFY000001"
 
+# MySQL 错误码：用于精确判定"约束是否真的拒绝了非法操作"。
+# 只判 exit code != 0 会把外键报错误当成 CHECK 违规，产出假证据。
+ER_FK_PARENT = 1451    # Cannot delete or update a parent row（外键拒删）
+ER_FK_CHILD = 1452     # Cannot add or update a child row（外键拒插）
+ER_DUP_ENTRY = 1062    # Duplicate entry（唯一键冲突）
+ER_CHECK = 3819        # Check constraint is violated（CHECK 违规）
+
 os.makedirs(EVIDENCE, exist_ok=True)
+
+
+def mysql_env():
+    """有密码时通过 MYSQL_PWD 传给子进程，避免明文出现在命令行。"""
+    if not DB_PASSWORD:
+        return None
+    env = dict(os.environ)
+    env["MYSQL_PWD"] = DB_PASSWORD
+    return env
+
+
+def apply_db_args(args):
+    """命令行参数覆盖环境变量；未传参数时保持当前值。"""
+    global MYSQL, MYSQLDUMP, HOST, PORT, USER, DB_PASSWORD
+    if getattr(args, "mysql", None):
+        MYSQL = args.mysql
+        MYSQLDUMP = os.path.join(os.path.dirname(MYSQL), "mysqldump.exe")
+    if getattr(args, "mysqldump", None):
+        MYSQLDUMP = args.mysqldump
+    if getattr(args, "host", None):
+        HOST = args.host
+    if getattr(args, "port", None):
+        PORT = args.port
+    if getattr(args, "user", None):
+        USER = args.user
+    if getattr(args, "password", None):
+        DB_PASSWORD = args.password
 
 
 def _base_cmd(db=None):
@@ -48,8 +97,15 @@ def _base_cmd(db=None):
 def run_sql(sql, db=None, title=None):
     """执行 SQL，返回 (stdout, stderr, code)，并把过程追加到当前证据缓冲。"""
     p = subprocess.run(_base_cmd(db), input=sql, capture_output=True,
-                       text=True, encoding="utf-8", errors="replace")
+                       text=True, encoding="utf-8", errors="replace",
+                       env=mysql_env())
     return p.stdout, p.stderr, p.returncode
+
+
+def err_code(stderr):
+    """从 mysql 客户端报错文本里取错误码，如 'ERROR 3819 (HY000)' -> 3819。"""
+    m = re.search(r"ERROR\s+(\d+)", stderr or "")
+    return int(m.group(1)) if m else None
 
 
 def write_evidence(name, blocks):
@@ -96,7 +152,25 @@ def verify_index():
         write_evidence("01_索引EXPLAIN对比.txt", blocks)
         return
 
-    probe = "SELECT * FROM biz_product WHERE product_name='乐事薯片';"
+    # 探针取库中真实存在的产品名：写死名称时若该产品不存在，
+    # EXPLAIN 仍会给出执行计划，但 rows 估算失去意义，证据说服力下降。
+    # 优先挑一条长度适中的中文产品名，方便在汇报时口述。
+    o, _, _ = run_sql("SELECT product_name FROM biz_product "
+                      "WHERE product_name IS NOT NULL AND product_name<>'' "
+                      "AND product_name REGEXP '[一-龥]' "
+                      "AND CHAR_LENGTH(product_name) BETWEEN 4 AND 20 "
+                      "ORDER BY id LIMIT 1;")
+    probe_name = o.strip().splitlines()[-1].strip() if o.strip() else ""
+    if not probe_name:
+        o, _, _ = run_sql("SELECT product_name FROM biz_product "
+                          "WHERE product_name IS NOT NULL AND product_name<>'' "
+                          "ORDER BY id LIMIT 1;")
+        probe_name = o.strip().splitlines()[-1].strip() if o.strip() else ""
+    if not probe_name:
+        print("  !! 产品表为空，无法做索引对比，跳过 !!", file=sys.stderr)
+        return
+    probe = "SELECT * FROM biz_product WHERE product_name='%s';" % probe_name.replace("'", "''")
+    blocks.append(("探针产品名", "SELECT product_name ... LIMIT 1", probe_name, "", 0))
     try:
         # 建索引"前"：删掉索引后 EXPLAIN
         drop_sql = "DROP INDEX idx_product_name ON biz_product;"
@@ -182,9 +256,9 @@ def verify_constraints():
                   "DELETE FROM biz_brand WHERE id=%s;\n"
                   "ROLLBACK;" % brand_id)
         out, err, code = run_sql(fk_sql)
-        rejected = "Cannot delete or update a parent row" in err or code != 0
+        rejected = err_code(err) == ER_FK_PARENT
         blocks.append(("外键约束：删除被引用品牌（预期被拒绝）", fk_sql, out, err, code))
-        blocks.append(("外键结论", "应报 Cannot delete or update a parent row",
+        blocks.append(("外键结论", "应报 SQLSTATE 1451 Cannot delete or update a parent row",
                        "PASS：外键生效，非法删除被拒绝" if rejected else "CHECK：未被拒绝，请核对", "", 0))
         print("  " + ("PASS 外键拒绝删除" if rejected else "请核对外键"))
     else:
@@ -195,29 +269,48 @@ def verify_constraints():
                   "INSERT INTO biz_product (barcode, product_name) VALUES ('%s','重复条码测试');\n"
                   "ROLLBACK;" % barcode)
         out, err, code = run_sql(uk_sql)
-        rejected = "Duplicate entry" in err or code != 0
+        rejected = err_code(err) == ER_DUP_ENTRY
         blocks.append(("唯一约束：插入重复条码（预期被拒绝）", uk_sql, out, err, code))
-        blocks.append(("唯一键结论", "应报 Duplicate entry",
+        blocks.append(("唯一键结论", "应报 SQLSTATE 1062 Duplicate entry",
                        "PASS：唯一键生效，重复条码被拒绝" if rejected else "CHECK：未被拒绝，请核对", "", 0))
         print("  " + ("PASS 唯一键拒绝重复" if rejected else "请核对唯一键"))
     else:
         blocks.append(("唯一约束", "未找到已有条码，跳过", "", "", 0))
 
-    # CHECK 约束：负数百分比应被拒绝
-    ck_sql = ("START TRANSACTION;\n"
-              "INSERT INTO biz_product_ingredient "
-              "(product_id,label_id,raw_name,position_no,declared_percent) "
-              "VALUES (1,1,'约束测试',999,-5.00);\n"
-              "ROLLBACK;")
-    out, err, code = run_sql(ck_sql)
-    rejected = "Check constraint" in err or "check the manual" in err or code != 0
-    blocks.append(("CHECK约束：负百分比（预期被拒绝）", ck_sql, out, err, code))
-    blocks.append(("CHECK结论", "应报 Check constraint violated",
-                   "PASS：CHECK 生效" if rejected else "CHECK：请核对输出", "", 0))
+    # CHECK 约束：负数百分比应被拒绝。
+    # 必须用真实存在的 (product_id, label_id) 且 position_no 不撞 uk_label_position，
+    # 否则先触发的是外键/唯一键错误，会误判成 CHECK 生效（假 PASS）。
+    q3 = ("SELECT product_id, id FROM biz_label "
+          "WHERE deleted=0 ORDER BY id LIMIT 1;")
+    out3, err3, code3 = run_sql(q3)
+    blocks.append(("取真实存在的 产品/标签 组合", q3, out3, err3, code3))
+    pair = out3.strip().splitlines()[-1].split() if out3.strip() else []
 
-    # 确认测试后无残留
-    left = run_sql("SELECT COUNT(*) FROM biz_product WHERE barcode='%s';" % barcode)[0].strip() if barcode else "0"
-    blocks.append(("残留检查", "测试条码在库中条数（应为0）", left, "", 0))
+    if len(pair) == 2:
+        real_pid, real_lid = pair[0], pair[1]
+        o, _, _ = run_sql("SELECT IFNULL(MAX(position_no),0)+1000 FROM biz_product_ingredient;")
+        safe_pos = o.strip().splitlines()[-1].strip() if o.strip() else "9999"
+        ck_sql = ("START TRANSACTION;\n"
+                  "INSERT INTO biz_product_ingredient "
+                  "(product_id,label_id,raw_name,position_no,declared_percent) "
+                  "VALUES (%s,%s,'约束测试',%s,-5.00);\n"
+                  "ROLLBACK;" % (real_pid, real_lid, safe_pos))
+        out, err, code = run_sql(ck_sql)
+        rejected = err_code(err) == ER_CHECK
+        blocks.append(("CHECK约束：负百分比（预期被拒绝）", ck_sql, out, err, code))
+        blocks.append(("CHECK结论", "应报 SQLSTATE 3819 Check constraint is violated",
+                       "PASS：CHECK 生效" if rejected else "CHECK：请核对输出", "", 0))
+        print("  " + ("PASS CHECK 拒绝负百分比" if rejected else "请核对 CHECK"))
+    else:
+        blocks.append(("CHECK约束", "未取到 产品/标签 组合，跳过", out3, err3, code3))
+
+    # 确认测试后无残留：只检查本脚本造的测试条码，
+    # 不能用 barcode（那是库中真实产品，本来就存在，会把正常数据误报成残留）
+    left = run_sql("SELECT COUNT(*) FROM biz_product WHERE barcode='%s';" % TEST_BARCODE)[0].strip()
+    left_num = left.splitlines()[-1].strip() if left.strip() else "0"
+    blocks.append(("残留检查",
+                   "SELECT COUNT(*) FROM biz_product WHERE barcode='%s';（应为0）" % TEST_BARCODE,
+                   "残留条数：%s" % left_num, "", 0))
 
     write_evidence("03_约束验证.txt", blocks)
 
@@ -232,7 +325,7 @@ def verify_backup(keep_temp=False):
            "--default-character-set=utf8mb4", "--single-transaction",
            "--no-tablespaces", DB]
     p = subprocess.run(cmd, capture_output=True, text=True,
-                       encoding="utf-8", errors="replace")
+                       encoding="utf-8", errors="replace", env=mysql_env())
     ok_dump = p.returncode == 0 and len(p.stdout) > 1000
     if ok_dump:
         with open(dump_path, "w", encoding="utf-8") as f:
@@ -296,15 +389,25 @@ def main():
     ap = argparse.ArgumentParser(description="阶段九：工程化验证")
     ap.add_argument("--keep-temp", action="store_true",
                     help="保留恢复用的临时库供人工核查")
+    ap.add_argument("--mysql", default=None, help="mysql.exe 路径")
+    ap.add_argument("--mysqldump", default=None, help="mysqldump.exe 路径")
+    ap.add_argument("--host", default=None)
+    ap.add_argument("--port", default=None)
+    ap.add_argument("--user", default=None)
+    ap.add_argument("--password", default=None)
     args = ap.parse_args()
+    apply_db_args(args)
 
     print("=" * 60)
     print("阶段九 工程化验证（索引 / 事务 / 约束 / 备份恢复）")
+    print("数据库: %s @ %s:%s  用户: %s" % (DB, HOST, PORT, USER))
     print("证据目录: %s" % EVIDENCE)
     print("=" * 60)
     for tool in (MYSQL, MYSQLDUMP):
         if not os.path.exists(tool):
-            raise SystemExit("找不到工具: %s" % tool)
+            raise SystemExit("找不到工具: %s\n"
+                             "请设置环境变量 SNACK_MYSQL / SNACK_MYSQLDUMP，"
+                             "或使用 --mysql / --mysqldump 指定。" % tool)
 
     verify_index()
     verify_transaction()

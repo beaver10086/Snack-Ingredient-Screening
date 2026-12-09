@@ -1,15 +1,15 @@
 ==============================================================================
 阶段九工程化验证证据：04_备份与恢复验证.txt
-生成时间：2026-12-09 21:32:06
-数据库：snack_ingredient_screening @ 127.0.0.1:3307
+生成时间：2026-12-09 22:53:53
+数据库：snack_ingredient_screening @ 127.0.0.1:3306
 ==============================================================================
 
 ------------------------------------------------------------------------------
 【mysqldump 全库导出】
 -- 执行内容：
-D:\MySQL\mysql-8.0.29-winx64\bin\mysqldump.exe -h 127.0.0.1 -P 3307 -u root --default-character-set=utf8mb4 --single-transaction --no-tablespaces snack_ingredient_screening
+D:/MySQL/MySQL Server 8.0/bin/mysqldump.exe -h 127.0.0.1 -P 3306 -u root --default-character-set=utf8mb4 --single-transaction --no-tablespaces snack_ingredient_screening
 -- 输出：
-导出大小约 809.1 KB -> D:\qq\高级数据库开发\零食\零食\frontend\database\engineering_evidence\backup_full.sql
+导出大小约 997.3 KB -> E:\a高级数据库\大作业\Snack-Ingredient-Screening\database\engineering_evidence\backup_full.sql
 -- 退出码：0
 
 ------------------------------------------------------------------------------
@@ -21,8 +21,8 @@ biz_product	210
 biz_label	211
 biz_label_nutrition	210
 biz_raw_record	264
-biz_product_ingredient	40
-biz_additive	9
+biz_product_ingredient	1033
+biz_additive	87
 biz_user_rule	9
 -- 退出码：0
 
@@ -51,8 +51,8 @@ biz_product	源库=210	恢复库=210	一致
 biz_label	源库=211	恢复库=211	一致
 biz_label_nutrition	源库=210	恢复库=210	一致
 biz_raw_record	源库=264	恢复库=264	一致
-biz_product_ingredient	源库=40	恢复库=40	一致
-biz_additive	源库=9	恢复库=9	一致
+biz_product_ingredient	源库=1033	恢复库=1033	一致
+biz_additive	源库=87	恢复库=87	一致
 biz_user_rule	源库=9	恢复库=9	一致
 -- 退出码：0
 
