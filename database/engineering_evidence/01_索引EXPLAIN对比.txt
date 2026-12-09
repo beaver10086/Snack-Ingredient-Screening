@@ -1,0 +1,58 @@
+==============================================================================
+阶段九工程化验证证据：01_索引EXPLAIN对比.txt
+生成时间：2026-12-09 21:31:59
+数据库：snack_ingredient_screening @ 127.0.0.1:3307
+==============================================================================
+
+------------------------------------------------------------------------------
+【确认索引当前存在】
+-- 执行内容：
+SHOW INDEX FROM biz_product WHERE Key_name='idx_product_name';
+-- 输出：
+Table	Non_unique	Key_name	Seq_in_index	Column_name	Collation	Cardinality	Sub_part	Packed	Null	Index_type	Comment	Index_comment	Visible	Expression
+biz_product	1	idx_product_name	1	product_name	A	204	NULL	NULL		BTREE			YES	NULL
+-- 退出码：0
+
+------------------------------------------------------------------------------
+【建索引前：删除 idx_product_name】
+-- 执行内容：
+DROP INDEX idx_product_name ON biz_product;
+-- 输出：
+(无标准输出)
+-- 退出码：0
+
+------------------------------------------------------------------------------
+【建索引前：EXPLAIN（预期 type=ALL 全表扫描）】
+-- 执行内容：
+EXPLAIN SELECT * FROM biz_product WHERE product_name='乐事薯片';
+-- 输出：
+id	select_type	table	partitions	type	possible_keys	key	key_len	ref	rows	filtered	Extra
+1	SIMPLE	biz_product	NULL	ALL	NULL	NULL	NULL	NULL	210	10.00	Using where
+-- 退出码：0
+
+------------------------------------------------------------------------------
+【恢复：重建 idx_product_name】
+-- 执行内容：
+CREATE INDEX idx_product_name ON biz_product (product_name);
+-- 输出：
+(无标准输出)
+-- 退出码：0
+
+------------------------------------------------------------------------------
+【建索引后：EXPLAIN（预期 type=ref, rows=1）】
+-- 执行内容：
+EXPLAIN SELECT * FROM biz_product WHERE product_name='乐事薯片';
+-- 输出：
+id	select_type	table	partitions	type	possible_keys	key	key_len	ref	rows	filtered	Extra
+1	SIMPLE	biz_product	NULL	ref	idx_product_name	idx_product_name	802	const	1	100.00	NULL
+-- 退出码：0
+
+------------------------------------------------------------------------------
+【复核：索引已恢复】
+-- 执行内容：
+SHOW INDEX FROM biz_product WHERE Key_name='idx_product_name';
+-- 输出：
+Table	Non_unique	Key_name	Seq_in_index	Column_name	Collation	Cardinality	Sub_part	Packed	Null	Index_type	Comment	Index_comment	Visible	Expression
+biz_product	1	idx_product_name	1	product_name	A	204	NULL	NULL		BTREE			YES	NULL
+-- 退出码：0
+

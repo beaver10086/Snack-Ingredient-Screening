@@ -1,0 +1,36 @@
+==============================================================================
+阶段九工程化验证证据：02_事务回滚验证.txt
+生成时间：2026-12-09 21:32:00
+数据库：snack_ingredient_screening @ 127.0.0.1:3307
+==============================================================================
+
+------------------------------------------------------------------------------
+【插入->回滚完整过程】
+-- 执行内容：
+START TRANSACTION;
+INSERT INTO biz_product (barcode, product_name) VALUES ('ENGVERIFY000001', '事务回滚测试产品');
+SET @tid = LAST_INSERT_ID();
+INSERT INTO biz_label (product_id, source_id, ingredient_text, label_completeness, captured_at)
+    VALUES (@tid, 1, '测试配料：水、白砂糖', 'PARTIAL', NOW());
+SELECT '事务内-产品条数' AS chk, COUNT(*) AS n FROM biz_product WHERE barcode='ENGVERIFY000001'
+UNION ALL SELECT '事务内-标签条数', COUNT(*) FROM biz_label WHERE product_id=@tid;
+ROLLBACK;
+SELECT '回滚后-产品条数' AS chk, COUNT(*) AS n FROM biz_product WHERE barcode='ENGVERIFY000001'
+UNION ALL SELECT '回滚后-标签条数', COUNT(*) FROM biz_label WHERE product_id=@tid;
+-- 输出：
+chk	n
+事务内-产品条数	1
+事务内-标签条数	1
+chk	n
+回滚后-产品条数	0
+回滚后-标签条数	0
+-- 退出码：0
+
+------------------------------------------------------------------------------
+【结论】
+-- 执行内容：
+事务内可见=1、回滚后=0 即证明回滚成功
+-- 输出：
+PASS：事务回滚生效
+-- 退出码：0
+
