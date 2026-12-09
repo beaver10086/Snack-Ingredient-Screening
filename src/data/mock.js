@@ -128,13 +128,14 @@ export const MOCK = {
   // 添加剂知识条目（FR-4 / additive.knowledge_text，仅科普，不含禁用概念）
   additives: [
     { id: 1, name: '山梨酸钾', ins: '202', cns: '17.004', fn: '防腐剂', products: 486, knowledge: '常见的食品防腐剂，可抑制霉菌和酵母菌生长，延长保质期。在按规定范围使用是常见配料。' },
-    { id: 2, name: '柠檬黄', ins: '102', cns: '08.006', fn: '着色剂', products: 233, knowledge: '一种合成食用色素，常用于糖果、饮料等着色。标签上通常以「着色剂（柠檬黄）」形式标示。' },
-    { id: 3, name: '特丁基对苯二酚（TBHQ）', ins: '319', cns: '04.007', fn: '抗氧化剂', products: 312, knowledge: '常用于油脂和膨化食品的抗氧化剂，可延缓油脂氧化变质。配料表中常见简写「TBHQ」。' },
+    { id: 2, name: '柠檬黄', ins: '102', cns: '08.006', fn: '着色剂', products: 233, knowledge: '一种水溶性合成食用色素，常用于糖果、糕点等食品着色，标签常标示为“着色剂（柠檬黄）”。' },
+    { id: 3, name: '特丁基对苯二酚', ins: '319', cns: '04.007', fn: '抗氧化剂', products: 312, knowledge: '常用于油脂和膨化食品的抗氧化剂，配料表中常见英文简写“TBHQ”。' },
     { id: 4, name: '三氯蔗糖', ins: '955', cns: '19.016', fn: '甜味剂', products: 178, knowledge: '一种高倍甜味剂，甜度约为蔗糖的数百倍，常用于低糖或无糖产品。' },
-    { id: 5, name: '单硬脂酸甘油酯', ins: '471', cns: '10.006', fn: '乳化剂', products: 398, knowledge: '常见乳化剂，可改善食品质地与稳定性，广泛用于糖果、糕点。' },
-    { id: 6, name: '5\'-呈味核苷酸二钠', ins: '—', cns: '—', fn: '增味剂', products: 152, knowledge: '常见增味剂，可增强食品鲜味，常与味精配合使用。' },
-    { id: 7, name: '脱氢乙酸钠', ins: '—', cns: '17.009', fn: '防腐剂', products: 88, knowledge: '常见防腐剂，用于抑制微生物生长。不同食品类别对其使用有不同规定。' },
-    { id: 8, name: '大豆磷脂', ins: '322', cns: '—', fn: '乳化剂', products: 264, knowledge: '来源于大豆的天然乳化剂，同时是常见致敏原，标签中需注意致敏提示。' },
+    { id: 5, name: '单硬脂酸甘油酯', ins: '471', cns: '10.006', fn: '乳化剂', products: 398, knowledge: '常见食品乳化剂，改善糖果和糕点的质地与口感。' },
+    { id: 6, name: '5\'-呈味核苷酸二钠', ins: '635', cns: '12.004', fn: '增味剂', products: 152, knowledge: '常见食品增味剂，增强食品鲜味。' },
+    { id: 7, name: '脱氢乙酸钠', ins: '266', cns: '17.009', fn: '防腐剂', products: 88, knowledge: '常见防腐剂，用于抑制细菌、霉菌和酵母菌生长。' },
+    { id: 8, name: '大豆磷脂', ins: '322', cns: '10.010', fn: '乳化剂', products: 264, knowledge: '来源于大豆的天然乳化剂，同时属于常见致敏物质。' },
+    { id: 9, name: '碳酸氢钠', ins: '500ii', cns: '—', fn: '膨松剂', products: 120, knowledge: '俗称小苏打，常见膨松剂，使饼干结构疏松。' }
   ],
 
   // 待人工确认队列（FR-3.6）
@@ -146,14 +147,19 @@ export const MOCK = {
   ],
 
   // 用户关注规则（FR-4.2 / user_rule，表驱动、版本化，非合规规则）
-  userRules: [
+   userRules: [
     { id: 1, type: '过敏原', name: '花生', threshold: '—', version: 'v1.0', hint: '个人提示', active: true, desc: '配料中含花生或花生制品时提示' },
     { id: 2, type: '过敏原', name: '麸质谷物', threshold: '—', version: 'v1.0', hint: '个人提示', active: true, desc: '配料中含小麦、大麦等含麸质谷物时提示' },
     { id: 3, type: '过敏原', name: '乳', threshold: '—', version: 'v1.0', hint: '个人提示', active: true, desc: '配料中含乳或乳制品时提示' },
     { id: 4, type: '过敏原', name: '坚果', threshold: '—', version: 'v1.0', hint: '个人提示', active: true, desc: '配料中含坚果类时提示' },
-    { id: 5, type: '营养阈值', name: '钠', threshold: '600 mg/100g', version: 'v1.0', hint: '个人提示', active: true, desc: '钠含量高于设定阈值时提示' },
-    { id: 6, type: '营养阈值', name: '碳水化合物', threshold: '60 g/100g', version: 'v1.0', hint: '个人提示', active: true, desc: '碳水化合物高于设定阈值时提示' },
+    { id: 5, type: '过敏原', name: '大豆', threshold: '—', version: 'v1.0', hint: '个人提示', active: true, desc: '配料中含大豆或大豆磷脂时提示' },
+    { id: 6, type: '过敏原', name: '蛋', threshold: '—', version: 'v1.0', hint: '个人提示', active: true, desc: '配料中含鸡蛋或蛋制品时提示' },
+    { id: 7, type: '营养阈值', name: '钠', threshold: '> 600 mg/100g', version: 'v1.0', hint: '个人提示', active: true, desc: '钠含量高于设定阈值时提示' },
+    { id: 8, type: '营养阈值', name: '糖', threshold: '> 25 g/100g', version: 'v1.0', hint: '个人提示', active: true, desc: '糖含量高于设定阈值时提示' },
+    { id: 9, type: '营养阈值', name: '碳水化合物', threshold: '> 60 g/100g', version: 'v1.0', hint: '个人提示', active: true, desc: '碳水化合物高于设定阈值时提示' },
   ],
+
+  // 添加剂知识条目（FR-4 / additive.knowledge_text，仅科普，不含禁用概念）
 
   // 解读批次（FR-5 / interpret_run）
   interpretRuns: [
