@@ -113,10 +113,26 @@ def main():
     args = ap.parse_args()
 
     filled = load_filled()
-    print("已填写待回写: %d 条" % len(filled))
+    print("Excel 已填写: %d 条" % len(filled))
     if not filled:
-        print("没有填写任何配料原文。请先在 CSV 的「配料原文(请填写)」列填入内容。")
+        print("没有填写任何配料原文。请先在清单的「配料原文(请填写)」列填入内容。")
         return
+
+    # 幂等：查出库中已有配料的 label，本次只处理仍为空的，避免重跑重复写日志
+    ids = [str(r["label_id"]) for r in filled]
+    q = "SELECT id FROM biz_label WHERE id IN (%s) AND ingredient_text IS NOT NULL AND ingredient_text<>'';" % ",".join(ids)
+    already = set()
+    for line in mysql_execute(q).strip().splitlines():
+        line = line.strip()
+        if line.isdigit():
+            already.add(int(line))
+    if already:
+        print("跳过已补录(库中已有配料)的 label: %s" % sorted(already))
+        filled = [r for r in filled if r["label_id"] not in already]
+    if not filled:
+        print("所有已填记录均已补录，无需重复执行。")
+        return
+    print("本次实际回写: %d 条" % len(filled))
 
     now = dt.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
     lines = ["-- 人工配料回写，由 crawler/apply_manual_ingredients.py 生成",

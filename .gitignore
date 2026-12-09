@@ -2,6 +2,12 @@ node_modules/
 dist/
 *.local
 .idea/
+__pycache__/
+*.pyc
 # 机器生成的导入/清洗SQL（体积大、可重跑生成，不入版本库）
 database/import_generated.sql
 database/clean_generated.sql
+database/manual_apply_generated.sql
+# Excel 生成中间目录、空模板备份（交付物是填好的 xlsx 本身）
+database/.人工配料补录清单.ref/
+database/人工配料补录工作清单_空模板备份.xlsx
