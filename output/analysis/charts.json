@@ -1,0 +1,193 @@
+{
+  "category": [
+    {
+      "label": "饼干糕点",
+      "value": 91,
+      "color": "#378ADD"
+    },
+    {
+      "label": "糖果巧克力",
+      "value": 37,
+      "color": "#1D9E75"
+    },
+    {
+      "label": "膨化食品",
+      "value": 30,
+      "color": "#7F77DD"
+    },
+    {
+      "label": "休闲零食",
+      "value": 25,
+      "color": "#BA7517"
+    },
+    {
+      "label": "坚果炒货",
+      "value": 24,
+      "color": "#D85A30"
+    },
+    {
+      "label": "肉类及调味面制品零食",
+      "value": 2,
+      "color": "#888780"
+    },
+    {
+      "label": "未分类",
+      "value": 1,
+      "color": "#378ADD"
+    }
+  ],
+  "topAdditives": [
+    {
+      "label": "大豆磷脂",
+      "value": 29
+    },
+    {
+      "label": "碳酸氢钠",
+      "value": 29
+    },
+    {
+      "label": "柠檬酸",
+      "value": 27
+    },
+    {
+      "label": "碳酸氢铵",
+      "value": 20
+    },
+    {
+      "label": "5'-呈味核苷酸二钠",
+      "value": 14
+    },
+    {
+      "label": "谷氨酸钠",
+      "value": 13
+    },
+    {
+      "label": "特丁基对苯二酚",
+      "value": 11
+    },
+    {
+      "label": "山梨糖醇",
+      "value": 9
+    },
+    {
+      "label": "三氯蔗糖",
+      "value": 8
+    },
+    {
+      "label": "双甘油脂肪酸酯",
+      "value": 8
+    }
+  ],
+  "dataQuality": [
+    {
+      "label": "配料表非空",
+      "value": 73.5
+    },
+    {
+      "label": "致敏原标注",
+      "value": 45.0
+    },
+    {
+      "label": "采纳标签",
+      "value": 99.5
+    },
+    {
+      "label": "解析映射成功率",
+      "value": 96.1
+    }
+  ],
+  "nutrition": {
+    "sodium_mg": {
+      "bands": [
+        {
+          "label": "0-200",
+          "value": 70
+        },
+        {
+          "label": "200-400",
+          "value": 37
+        },
+        {
+          "label": "400-600",
+          "value": 12
+        },
+        {
+          "label": "600-800",
+          "value": 12
+        },
+        {
+          "label": "800+",
+          "value": 20
+        }
+      ],
+      "null_count": 59
+    },
+    "sugar_g": {
+      "bands": [
+        {
+          "label": "0-5",
+          "value": 29
+        },
+        {
+          "label": "5-15",
+          "value": 12
+        },
+        {
+          "label": "15-25",
+          "value": 11
+        },
+        {
+          "label": "25-40",
+          "value": 16
+        },
+        {
+          "label": "40+",
+          "value": 27
+        }
+      ],
+      "null_count": 115
+    },
+    "carbs_g": {
+      "bands": [
+        {
+          "label": "0-20",
+          "value": 17
+        },
+        {
+          "label": "20-40",
+          "value": 13
+        },
+        {
+          "label": "40-60",
+          "value": 53
+        },
+        {
+          "label": "60-80",
+          "value": 57
+        },
+        {
+          "label": "80+",
+          "value": 14
+        }
+      ],
+      "null_count": 56
+    }
+  },
+  "sourceQuality": [
+    {
+      "label": "Open Food Facts",
+      "products": 209,
+      "ingredient_pct": 73.7,
+      "allergen_pct": 45.0,
+      "nutrition_pct": 100.0
+    },
+    {
+      "label": "电商公开详情页",
+      "products": 2,
+      "ingredient_pct": 50.0,
+      "allergen_pct": 50.0,
+      "nutrition_pct": 100.0
+    }
+  ],
+  "generated_at": "2026-12-10T12:57:52"
+}

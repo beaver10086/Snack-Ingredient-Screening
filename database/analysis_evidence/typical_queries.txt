@@ -1,0 +1,43 @@
+# 阶段七典型查询与执行计划（生成于 2026-12-10 12:57:53）
+
+## Q1 品类分布（走 idx_product_category）
+
+SQL:
+SELECT c.category_name, COUNT(*) FROM biz_product p LEFT JOIN biz_category c ON c.id=p.category_id WHERE p.deleted=0 GROUP BY c.category_name ORDER BY 2 DESC;
+
+EXPLAIN:
+1	SIMPLE	p	NULL	ALL	NULL	NULL	NULL	NULL	211	10.00	Using where; Using temporary; Using filesort
+1	SIMPLE	c	NULL	eq_ref	PRIMARY,uk_category_name_parent	PRIMARY	8	snack_ingredient_screening.p.category_id	1	100.00	NULL
+
+
+## Q2 高频添加剂（使用物化视图）
+
+SQL:
+SELECT additive_name, product_count FROM v_additive_usage_stats WHERE product_count>0 ORDER BY product_count DESC LIMIT 10;
+
+EXPLAIN:
+1	PRIMARY	<derived2>	NULL	ALL	NULL	NULL	NULL	NULL	126	100.00	Using filesort
+2	DERIVED	a	NULL	ALL	NULL	NULL	NULL	NULL	102	10.00	Using where; Using filesort
+2	DERIVED	ing	NULL	ref	idx_ingredient_additive	idx_ingredient_additive	9	snack_ingredient_screening.a.id	3	100.00	Using where
+2	DERIVED	pi	NULL	ref	idx_pi_ingredient	idx_pi_ingredient	9	snack_ingredient_screening.ing.id	3	100.00	Using where
+2	DERIVED	l	NULL	eq_ref	PRIMARY	PRIMARY	8	snack_ingredient_screening.pi.label_id	1	100.00	Using where
+
+
+## Q3 个人关注命中结果（走 idx_ir_run_type）
+
+SQL:
+SELECT info_type, conclusion_state, COUNT(*) FROM biz_interpret_result WHERE run_id=32 GROUP BY info_type, conclusion_state;
+
+EXPLAIN:
+1	SIMPLE	biz_interpret_result	NULL	ALL	idx_ir_run_type	NULL	NULL	NULL	1222	99.84	Using where; Using temporary
+
+
+## Q4 高钠产品筛选（走 idx_nutrition_sodium）
+
+SQL:
+SELECT p.id, p.product_name, n.sodium_mg FROM biz_product p JOIN biz_label_nutrition n ON n.product_id=p.id WHERE n.sodium_mg > 550 AND p.deleted=0 ORDER BY n.sodium_mg DESC;
+
+EXPLAIN:
+1	SIMPLE	n	NULL	range	idx_nutrition_product,idx_nutrition_sodium_sugar	idx_nutrition_sodium_sugar	7	NULL	34	100.00	Using index condition; Backward index scan
+1	SIMPLE	p	NULL	eq_ref	PRIMARY	PRIMARY	8	snack_ingredient_screening.n.product_id	1	10.00	Using where
+

@@ -1,0 +1,211 @@
+﻿product_id,product_name,category,brand,judgement,reasons,has_insufficient
+1,乐事经典原味薯片 70g,膨化食品,乐事,INSUFFICIENT_INFO,,是
+2,卫龙辣条大面筋 106g,肉类及调味面制品零食,卫龙,EXCLUDED,含关注致敏原：大豆；钠超用户设定上限（卫龙辣条大面筋 106g sodium_mg 为 980.000，高于个人关注的 钠 阈值 550.000（规则 v1.）,否
+3,奥利奥夹心饼干 97g,饼干糕点,奥利奥,EXCLUDED,含关注致敏原：大豆；糖超用户设定上限（奥利奥夹心饼干 97g sugar_g 为 35.000，高于个人关注的 糖 阈值 25.000（规则 v1.0）。 仅）,否
+4,沃隆每日坚果 25g,坚果炒货,沃隆,INSUFFICIENT_INFO,,是
+5,大白兔奶糖 114g,糖果巧克力,大白兔,EXCLUDED,糖超用户设定上限（大白兔奶糖 114g sugar_g 为 50.000，高于个人关注的 糖 阈值 25.000（规则 v1.0）。 仅为）,否
+6,低糖全麦苏打饼干 100g,饼干糕点,康焙坊,EXCLUDED,钠超用户设定上限（低糖全麦苏打饼干 100g sodium_mg 为 610.000，高于个人关注的 钠 阈值 550.000（规则 v1）,否
+7,未命名产品-6937003117814,休闲零食,,EXCLUDED,含关注致敏原：大豆,是
+8,墨西哥鸡汁番茄味薯片,膨化食品,Lay's,EXCLUDED,含关注致敏原：大豆；钠超用户设定上限（墨西哥鸡汁番茄味薯片 sodium_mg 为 800.000，高于个人关注的 钠 阈值 550.000（规则 v1.1））,否
+9,经典原味薯片,膨化食品,Lay's,EXCLUDED,钠超用户设定上限（经典原味薯片 sodium_mg 为 551.000，高于个人关注的 钠 阈值 550.000（规则 v1.1）。 仅为）,否
+10,未命名产品-6901668938824,饼干糕点,,EXCLUDED,含关注致敏原：大豆,是
+11,旺仔牛奶,糖果巧克力,Hot-Kid,CANDIDATE,,否
+12,士力架,饼干糕点,Snickers,EXCLUDED,含关注致敏原：花生,是
+13,噜咪啦原切马铃薯片(云贵土豆原味),膨化食品,云贵薯片,INSUFFICIENT_INFO,,是
+14,未命名产品-6971503920239,饼干糕点,,INSUFFICIENT_INFO,,是
+15,王子饼干,饼干糕点,,INSUFFICIENT_INFO,,是
+16,藕片,休闲零食,天之湘,INSUFFICIENT_INFO,,是
+17,未命名产品-5776879000766,饼干糕点,,EXCLUDED,钠超用户设定上限（未命名产品-5776879000766 sodium_mg 为 4000.000，高于个人关注的 钠 阈值 550.00）,否
+18,Wafers with chocolate flavored cream,饼干糕点,Familijne,EXCLUDED,糖超用户设定上限（Wafers with chocolate flavored cream sugar_g 为 32.000，高于个人关注）,否
+19,Apple Strudel Cookies,饼干糕点,Danesita,EXCLUDED,糖超用户设定上限（Apple Strudel Cookies sugar_g 为 35.000，高于个人关注的 糖 阈值 25.000（规）,否
+20,Cookies with cocoa,饼干糕点,Laurieri,EXCLUDED,糖超用户设定上限（Cookies with cocoa sugar_g 为 26.670，高于个人关注的 糖 阈值 25.000（规则 v）,否
+21,Chocolate Flavored Filled Biscuits,饼干糕点,Reglero,EXCLUDED,钠超用户设定上限（Chocolate Flavored Filled Biscuits sodium_mg 为 820.000，高于个人关）；糖超用户设定上限（Chocolate Flavored Filled Biscuits sugar_g 为 28.000，高于个人关注的 ）,否
+22,鲜蛋酥,饼干糕点,柏味园,INSUFFICIENT_INFO,,是
+23,高纤粗粮饼,饼干糕点,好吃点,EXCLUDED,含关注致敏原：花生；含关注致敏原：大豆,是
+24,高纤蔬菜饼,饼干糕点,好吃点,EXCLUDED,含关注致敏原：花生；含关注致敏原：大豆,是
+25,奥利奥 树莓味+蓝莓味,饼干糕点,亿滋,EXCLUDED,含关注致敏原：大豆；糖超用户设定上限（奥利奥 树莓味+蓝莓味 sugar_g 为 41.237，高于个人关注的 糖 阈值 25.000（规则 v1.0）。 仅）,否
+26,旺仔泡芙(牛奶味),饼干糕点,Want Want,EXCLUDED,含关注致敏原：大豆,是
+27,谷焙奇酸奶沙琪玛,饼干糕点,谷焙奇,CANDIDATE,,否
+28,香脆曲奇 浓浓巧克力味,饼干糕点,趣多多,EXCLUDED,含关注致敏原：大豆,是
+29,好丽友•派 涂饰蛋类芯饼 巧克力味,饼干糕点,Orion,EXCLUDED,含关注致敏原：大豆,是
+30,DL大月饼(芋泥麻薯酥饼),饼干糕点,DL,EXCLUDED,含关注致敏原：大豆,否
+31,未命名产品-9556023223915,饼干糕点,Zess,EXCLUDED,钠超用户设定上限（未命名产品-9556023223915 sodium_mg 为 681.818，高于个人关注的 钠 阈值 550.000）；糖超用户设定上限（未命名产品-9556023223915 sugar_g 为 27.273，高于个人关注的 糖 阈值 25.000（规则 ）,否
+32,老味糕点,饼干糕点,北方威力发,EXCLUDED,含关注致敏原：花生,是
+33,Mcvities BOUrBON,饼干糕点,mcvities,INSUFFICIENT_INFO,,是
+34,Beatrix Potter Butter Cookies,饼干糕点,Beatrix Potter,INSUFFICIENT_INFO,,是
+35,巧克力夹心饼干,饼干糕点,Oreo,EXCLUDED,含关注致敏原：大豆,是
+36,焙朗早餐饼,饼干糕点,Belvita,INSUFFICIENT_INFO,,是
+37,奥利奥生日蛋糕味,饼干糕点,Oreo,EXCLUDED,糖超用户设定上限（奥利奥生日蛋糕味 sugar_g 为 70.103，高于个人关注的 糖 阈值 25.000（规则 v1.0）。 仅为个人）,否
+38,Biscotti con Gocce di Cioccolato Senza Zuccheri Aggiunti,饼干糕点,Giampaoli,CANDIDATE,,否
+39,Cliffs of moher,饼干糕点,Cliffs of moher,INSUFFICIENT_INFO,,是
+40,Biscotti al farro,饼干糕点,Giampaoli,EXCLUDED,含关注致敏原：大豆,否
+41,Shortbread cookies plain,饼干糕点,quickbury,EXCLUDED,糖超用户设定上限（Shortbread cookies plain sugar_g 为 25.900，高于个人关注的 糖 阈值 25.00）,否
+42,奥利奥夹心饼干,饼干糕点,奥利奥,EXCLUDED,含关注致敏原：大豆,是
+43,Chocolate Fusion Dark Chocolate Covered Biscuits,饼干糕点,Original Gourmet,EXCLUDED,钠超用户设定上限（Chocolate Fusion Dark Chocolate Covered Biscuits sodium_mg 为）；糖超用户设定上限（Chocolate Fusion Dark Chocolate Covered Biscuits sugar_g 为 3）,否
+44,猴头菇饼干,饼干糕点,利群,CANDIDATE,,否
+45,健達奇趣蛋(女孩版),饼干糕点,Kinder,EXCLUDED,含关注致敏原：大豆；钠超用户设定上限（健達奇趣蛋(女孩版) sodium_mg 为 624.000，高于个人关注的 钠 阈值 550.000（规则 v1.1））；糖超用户设定上限（健達奇趣蛋(女孩版) sugar_g 为 51.000，高于个人关注的 糖 阈值 25.000（规则 v1.0）。 仅为）,否
+46,Strawberry Oreos,饼干糕点,Oreo Japan,EXCLUDED,含关注致敏原：大豆；糖超用户设定上限（Strawberry Oreos sugar_g 为 46.392，高于个人关注的 糖 阈值 25.000（规则 v1.）,否
+47,未命名产品-6947929617602,饼干糕点,FRANZZI,EXCLUDED,含关注致敏原：大豆,否
+48,Lunettes de romans à la myrtille,饼干糕点,,EXCLUDED,糖超用户设定上限（Lunettes de romans à la myrtille sugar_g 为 29.000，高于个人关注的 糖 ）,否
+49,mini奥利奥草莓味,饼干糕点,Mondelēz,EXCLUDED,含关注致敏原：大豆；糖超用户设定上限（mini奥利奥草莓味 sugar_g 为 38.900，高于个人关注的 糖 阈值 25.000（规则 v1.0）。 仅为）,否
+50,焦糖味面包干,饼干糕点,Tipo,EXCLUDED,糖超用户设定上限（焦糖味面包干 sugar_g 为 38.000，高于个人关注的 糖 阈值 25.000（规则 v1.0）。 仅为个人关注）,否
+51,香葱饼干,饼干糕点,大润发,INSUFFICIENT_INFO,,是
+52,未命名产品-4337182247340,饼干糕点,,INSUFFICIENT_INFO,,是
+53,Nabati Wafer Lemon,饼干糕点,PT Kaldu Sari Nabati Indonesia,EXCLUDED,含关注致敏原：大豆,是
+54,牧场鲜奶大饼,饼干糕点,Weilong Food,CANDIDATE,,否
+55,未命名产品-6901451016227,饼干糕点,,INSUFFICIENT_INFO,,是
+56,脆脆鲨草莓爆米花味威化饼干24条装,饼干糕点,Nestlé,EXCLUDED,含关注致敏原：大豆,是
+57,脆脆鲨芝士味威化饼干36g,饼干糕点,Nestlé,EXCLUDED,含关注致敏原：大豆,是
+58,榛子味威化饼干,饼干糕点,Member's Mark,EXCLUDED,含关注致敏原：大豆,是
+59,原味压缩饼干,饼干糕点,秦皇岛海洋食品有限公司,EXCLUDED,含关注致敏原：大豆,否
+60,雙趣蛋,饼干糕点,,INSUFFICIENT_INFO,,是
+61,未命名产品-6974299050012,饼干糕点,,INSUFFICIENT_INFO,,是
+62,Carrés Noir Noisette,饼干糕点,Côte d'Or,EXCLUDED,含关注致敏原：大豆；糖超用户设定上限（Carrés Noir Noisette sugar_g 为 40.000，高于个人关注的 糖 阈值 25.000（规则）,否
+63,Lait noisettes & raisins,饼干糕点,Carrefour,EXCLUDED,糖超用户设定上限（Lait noisettes & raisins sugar_g 为 45.000，高于个人关注的 糖 阈值 25.00）,否
+64,Extra noir 77%,饼干糕点,Café-Tasse,EXCLUDED,含关注致敏原：大豆,否
+65,Dark Callets 811,饼干糕点,Callebaut,EXCLUDED,含关注致敏原：大豆；糖超用户设定上限（Dark Callets 811 sugar_g 为 43.000，高于个人关注的 糖 阈值 25.000（规则 v1.）,否
+66,Paaseieren Hol Tonkeys Fondant,饼干糕点,Libeert,EXCLUDED,糖超用户设定上限（Paaseieren Hol Tonkeys Fondant sugar_g 为 42.000，高于个人关注的 糖 阈值）,否
+67,Dove(德芙) 榛仁巧克力,饼干糕点,Dove,INSUFFICIENT_INFO,,是
+68,丝滑牛奶巧克力,饼干糕点,Dove,EXCLUDED,含关注致敏原：大豆,否
+69,明治澳洲坚果夹心黑巧克力,饼干糕点,Meiji,EXCLUDED,含关注致敏原：大豆,是
+70,Special dark,饼干糕点,HERSHEY'S,EXCLUDED,糖超用户设定上限（Special dark sugar_g 为 45.700，高于个人关注的 糖 阈值 25.000（规则 v1.0）。 ）,否
+71,Mignonnette noir de noir,饼干糕点,Côte d'Or,EXCLUDED,含关注致敏原：大豆；糖超用户设定上限（Mignonnette noir de noir sugar_g 为 52.000，高于个人关注的 糖 阈值 25.00）,否
+72,未命名产品-7622210724557,饼干糕点,Côte d'Or,EXCLUDED,含关注致敏原：大豆；糖超用户设定上限（未命名产品-7622210724557 sugar_g 为 38.000，高于个人关注的 糖 阈值 25.000（规则 ）,否
+73,Panda Chocolate,饼干糕点,Yungu Panda,INSUFFICIENT_INFO,,是
+74,Шоколад молочный,饼干糕点,Krasnyi Oktabr PAO,EXCLUDED,含关注致敏原：大豆；糖超用户设定上限（Шоколад молочный sugar_g 为 54.100，高于个人关注的 糖 阈值 25.000（规则 v1.）,否
+75,珍美飞行巧克力,饼干糕点,珍美,EXCLUDED,含关注致敏原：大豆,是
+76,珍美飞行巧克力,饼干糕点,珍美,EXCLUDED,含关注致敏原：大豆,是
+77,未命名产品-8964201533182,饼干糕点,,INSUFFICIENT_INFO,,是
+78,Kinder Joy Egg,饼干糕点,Kinder,EXCLUDED,糖超用户设定上限（Kinder Joy Egg sugar_g 为 50.000，高于个人关注的 糖 阈值 25.000（规则 v1.0））,否
+79,Kakao-Mousse,饼干糕点,Ritter Sport,EXCLUDED,含关注致敏原：大豆；糖超用户设定上限（Kakao-Mousse sugar_g 为 46.000，高于个人关注的 糖 阈值 25.000（规则 v1.0）。 ）,否
+80,Dark Chocolate,饼干糕点,Sabu,EXCLUDED,含关注致敏原：大豆,否
+81,SHDL - 2025 Duffy & Friends Summer Ocean Collection x Duffy & Friends Chocolate Crunch Box Set,饼干糕点,Disney,INSUFFICIENT_INFO,,是
+82,士力架,饼干糕点,Snickers,EXCLUDED,含关注致敏原：花生；含关注致敏原：大豆,否
+83,White chocolate,饼干糕点,Dove chocolate,EXCLUDED,含关注致敏原：大豆；糖超用户设定上限（White chocolate sugar_g 为 51.395，高于个人关注的 糖 阈值 25.000（规则 v1.0）,否
+84,未命名产品-6925698115932,饼干糕点,,EXCLUDED,含关注致敏原：大豆；糖超用户设定上限（未命名产品-6925698115932 sugar_g 为 32.100，高于个人关注的 糖 阈值 25.000（规则 ）,否
+85,贝得嘉原味松露形代可可脂巧克力,饼干糕点,,EXCLUDED,含关注致敏原：大豆,是
+86,未命名产品-8885018970833,饼干糕点,,INSUFFICIENT_INFO,,是
+87,果味大棒棒糖(蜜桃味),糖果巧克力,不二家,EXCLUDED,糖超用户设定上限（果味大棒棒糖(蜜桃味) sugar_g 为 97.000，高于个人关注的 糖 阈值 25.000（规则 v1.0）。 仅）,否
+88,诺特兰得 血橙复合B族维生素咀嚼片 运动营养食品 耐力类,糖果巧克力,诺特兰德,INSUFFICIENT_INFO,,是
+89,Rocky Mountain Fruit Marshmallows,糖果巧克力,Doumak Inc.,EXCLUDED,糖超用户设定上限（Rocky Mountain Fruit Marshmallows sugar_g 为 66.000，高于个人关注的 糖）,否
+90,Marshmallows classic,糖果巧克力,Rocky Mountain,EXCLUDED,糖超用户设定上限（Marshmallows classic sugar_g 为 65.000，高于个人关注的 糖 阈值 25.000（规则）,否
+91,未命名产品-4001686301555,饼干糕点,Haribo,EXCLUDED,糖超用户设定上限（未命名产品-4001686301555 sugar_g 为 46.000，高于个人关注的 糖 阈值 25.000（规则 ）,否
+92,嗨啾 葡萄味软糖,糖果巧克力,Morinaga,INSUFFICIENT_INFO,,是
+93,钙维C脆皮奶球糖果,糖果巧克力,奇峰,INSUFFICIENT_INFO,,是
+94,Alpenliebe,糖果巧克力,Alpenliebe,INSUFFICIENT_INFO,,是
+95,大白兔奶糖,糖果巧克力,White Rabbit,INSUFFICIENT_INFO,,是
+96,U100牌石头型糖果(巧克力味),糖果巧克力,U100,INSUFFICIENT_INFO,,是
+97,Assortiment cadeau de 6 étuis 18g asie,糖果巧克力,Les Anis de Flavigny®,EXCLUDED,糖超用户设定上限（Assortiment cadeau de 6 étuis 18g asie sugar_g 为 97.000，高于个人）,否
+98,诺特兰德 钙+维生素D咀嚼片 运动营养零食 耐力类,糖果巧克力,诺特兰得,INSUFFICIENT_INFO,,是
+99,诺特兰德 维生素C咀嚼片 运动营养产品 耐力类,糖果巧克力,诺特兰德,INSUFFICIENT_INFO,,是
+100,Peach & kiwi flavoured gummis,糖果巧克力,,INSUFFICIENT_INFO,,是
+101,阿尔卑斯 田园草莓牛奶味硬糖,糖果巧克力,不凡帝范梅勒糖果(中国)有限公司,EXCLUDED,含关注致敏原：大豆,是
+102,嗨啾 草莓味软糖,糖果巧克力,Morinaga,INSUFFICIENT_INFO,,是
+103,未命名产品-6905336948788,糖果巧克力,,INSUFFICIENT_INFO,,是
+104,未命名产品-6923450630785,糖果巧克力,,INSUFFICIENT_INFO,,是
+105,未命名产品-6937003139458,坚果炒货,,INSUFFICIENT_INFO,,是
+106,蜂蜜琥珀核桃仁,坚果炒货,百草味,INSUFFICIENT_INFO,,是
+107,紫皮腰果,坚果炒货,百草味,INSUFFICIENT_INFO,,是
+108,法式炙烤腰果仁,坚果炒货,心里话,INSUFFICIENT_INFO,,是
+109,未命名产品-6924187858084,坚果炒货,,INSUFFICIENT_INFO,,是
+110,混合坚果,坚果炒货,,INSUFFICIENT_INFO,,是
+111,烘烤混合坚果仁,坚果炒货,Member's Mark,INSUFFICIENT_INFO,,是
+112,盐焗花生,坚果炒货,创明,EXCLUDED,含关注致敏原：花生；钠超用户设定上限（盐焗花生 sodium_mg 为 550.672，高于个人关注的 钠 阈值 550.000（规则 v1.1）。 仅为个人）,是
+113,手剥巴旦木,坚果炒货,三只松鼠,INSUFFICIENT_INFO,,是
+114,Almonds Dry Roasted & Light Salt,坚果炒货,Sunkist,CANDIDATE,,否
+115,炭烧腰果,坚果炒货,百草味,EXCLUDED,钠超用户设定上限（炭烧腰果 sodium_mg 为 924.000，高于个人关注的 钠 阈值 550.000（规则 v1.1）。 仅为个人）,否
+116,未命名产品-6933311066424,坚果炒货,,EXCLUDED,含关注致敏原：花生；含关注致敏原：大豆,是
+117,未命名产品-6933311066622,坚果炒货,,EXCLUDED,含关注致敏原：花生,是
+118,pistachos,坚果炒货,One Tang,INSUFFICIENT_INFO,,是
+119,peanut butter,坚果炒货,lutai,INSUFFICIENT_INFO,,是
+120,Vannkastanje,坚果炒货,Zheng Feng,CANDIDATE,,否
+121,Noix de cajou saveur cornichons a l’aneth,坚果炒货,Bassé,INSUFFICIENT_INFO,,是
+122,Noci sgusciate,坚果炒货,Mister Nut,CANDIDATE,,否
+123,未命名产品-6922504613514,坚果炒货,,INSUFFICIENT_INFO,,是
+124,炸花生,坚果炒货,株式会社 神戸物産,EXCLUDED,含关注致敏原：花生,是
+125,未命名产品-6924840345746,坚果炒货,,INSUFFICIENT_INFO,,是
+126,未命名产品-6959479306530,坚果炒货,,INSUFFICIENT_INFO,,是
+127,原味大瓜子,坚果炒货,葵珍食品股份有限公司,CANDIDATE,,否
+128,意大利香浓红烩味薯片,膨化食品,Lay's,EXCLUDED,钠超用户设定上限（意大利香浓红烩味薯片 sodium_mg 为 777.500，高于个人关注的 钠 阈值 550.000（规则 v1.1））,是
+129,番茄味土豆片,膨化食品,天使,INSUFFICIENT_INFO,,是
+130,呀！土豆 膨化休闲零食,膨化食品,Orion,EXCLUDED,钠超用户设定上限（呀！土豆 膨化休闲零食 sodium_mg 为 745.714，高于个人关注的 钠 阈值 550.000（规则 v1.1）,否
+131,呀土豆,膨化食品,好丽友,EXCLUDED,含关注致敏原：大豆；钠超用户设定上限（呀土豆 sodium_mg 为 211600.000，高于个人关注的 钠 阈值 550.000（规则 v1.1）。 仅为）,否
+132,美国经典原味薯片,膨化食品,Lay's,CANDIDATE,,否
+133,艾比利薯片(田园番茄味),膨化食品,盼盼,EXCLUDED,含关注致敏原：大豆,是
+134,青柠味薯片,膨化食品,Lay's,CANDIDATE,,否
+135,意大利香浓红烩味薯片,膨化食品,Lay's,INSUFFICIENT_INFO,,是
+136,墨西哥鸡汁番茄味薯片,膨化食品,Lay's,INSUFFICIENT_INFO,,是
+137,乐吧泡菜味薯片,膨化食品,乐吧,INSUFFICIENT_INFO,,是
+138,意大利香浓红烩味,膨化食品,Lay's,EXCLUDED,含关注致敏原：大豆；钠超用户设定上限（意大利香浓红烩味 sodium_mg 为 792.000，高于个人关注的 钠 阈值 550.000（规则 v1.1）。 ）,否
+139,鲜虾条,膨化食品,Oishi,EXCLUDED,钠超用户设定上限（鲜虾条 sodium_mg 为 840.000，高于个人关注的 钠 阈值 550.000（规则 v1.1）。 仅为个人关）,否
+140,Yellow Peach Crisps,膨化食品,Family Mart,INSUFFICIENT_INFO,,是
+141,Pringles Original,膨化食品,Pringles,INSUFFICIENT_INFO,,是
+142,Snack de pan,膨化食品,Wang Zai,CANDIDATE,,否
+143,乐事酸辣柠檬凤爪味薯片,膨化食品,Lay's,EXCLUDED,钠超用户设定上限（乐事酸辣柠檬凤爪味薯片 sodium_mg 为 700.000，高于个人关注的 钠 阈值 550.000（规则 v1.1）,否
+144,未命名产品-6924743918894,膨化食品,,INSUFFICIENT_INFO,,是
+145,蜂蜜云朵蛋糕,饼干糕点,,INSUFFICIENT_INFO,,是
+146,Salta Pinnar,膨化食品,Orkla Confectionery & Snacks,EXCLUDED,钠超用户设定上限（Salta Pinnar sodium_mg 为 1495.000，高于个人关注的 钠 阈值 550.000（规则 v1）,否
+147,Crackers with Cracked Black Pepper,膨化食品,Carrs,CANDIDATE,,否
+148,蒜香青豆,休闲零食,锦玥,EXCLUDED,钠超用户设定上限（蒜香青豆 sodium_mg 为 1474.216，高于个人关注的 钠 阈值 550.000（规则 v1.1）。 仅为个）,是
+149,油炸休闲小点心(油炸糕点)虾味,休闲零食,,EXCLUDED,钠超用户设定上限（油炸休闲小点心(油炸糕点)虾味 sodium_mg 为 840.000，高于个人关注的 钠 阈值 550.000（规则 ）,否
+150,Fine Wafer Crackers Pepper & Chives,膨化食品,Damora,EXCLUDED,钠超用户设定上限（Fine Wafer Crackers Pepper & Chives sodium_mg 为 670.000，高于个人）,否
+151,小小酥(原味),膨化食品,Want Want,EXCLUDED,含关注致敏原：大豆；钠超用户设定上限（小小酥(原味) sodium_mg 为 650.000，高于个人关注的 钠 阈值 550.000（规则 v1.1）。 仅）,否
+152,Mini Mix Pretzel and Crackers Chessy,膨化食品,Samjin,EXCLUDED,钠超用户设定上限（Mini Mix Pretzel and Crackers Chessy sodium_mg 为 1002.792，高于）,否
+153,肉松面包,膨化食品,金马,INSUFFICIENT_INFO,,是
+154,海牌海苔,膨化食品,海牌,INSUFFICIENT_INFO,,是
+155,旺旺雪饼,休闲零食,Want Want,CANDIDATE,,否
+156,QQ桃桃果汁100软糖,糖果巧克力,Want Want,INSUFFICIENT_INFO,,是
+157,维多粒果冻爽(荔枝味),糖果巧克力,Want Want,INSUFFICIENT_INFO,,是
+158,未命名产品-6956213701187,休闲零食,,EXCLUDED,钠超用户设定上限（未命名产品-6956213701187 sodium_mg 为 1384.000，高于个人关注的 钠 阈值 550.00）,是
+159,Cuper-Sport-Bonbons,糖果巧克力,Cupper,EXCLUDED,糖超用户设定上限（Cuper-Sport-Bonbons sugar_g 为 74.000，高于个人关注的 糖 阈值 25.000（规则 ）,否
+160,Twix,糖果巧克力,Twix,EXCLUDED,糖超用户设定上限（Twix sugar_g 为 48.600，高于个人关注的 糖 阈值 25.000（规则 v1.0）。 仅为个人关注提示）,否
+161,Rich milky caramel lollipop,糖果巧克力,,INSUFFICIENT_INFO,,是
+162,德芙精心之选,糖果巧克力,德芙(Dove),INSUFFICIENT_INFO,,是
+163,Orion Pie,饼干糕点,Orion,EXCLUDED,糖超用户设定上限（Orion Pie sugar_g 为 51.300，高于个人关注的 糖 阈值 25.000（规则 v1.0）。 仅为个）,否
+164,Pizza Flavor Biscuits,膨化食品,Cui Mei Si,EXCLUDED,含关注致敏原：花生；钠超用户设定上限（Pizza Flavor Biscuits sodium_mg 为 816.000，高于个人关注的 钠 阈值 550.0）,否
+165,旺仔QQ糖(葡萄味),糖果巧克力,旺仔,EXCLUDED,糖超用户设定上限（旺仔QQ糖(葡萄味) sugar_g 为 60.000，高于个人关注的 糖 阈值 25.000（规则 v1.0）。 仅为）,否
+166,Strawberry cream,糖果巧克力,Helios,EXCLUDED,糖超用户设定上限（Strawberry cream sugar_g 为 62.900，高于个人关注的 糖 阈值 25.000（规则 v1.）,否
+167,Nougat Soft (Cacahuètes et fruits),糖果巧克力,Marandi,EXCLUDED,含关注致敏原：花生；糖超用户设定上限（Nougat Soft (Cacahuètes et fruits) sugar_g 为 57.000，高于个人关注的 ）,否
+168,Saucisses cocktail,膨化食品,Boni,EXCLUDED,含关注致敏原：大豆；钠超用户设定上限（Saucisses cocktail sodium_mg 为 680.000，高于个人关注的 钠 阈值 550.000（）,否
+169,Samui Coconut Chips,糖果巧克力,Samui,CANDIDATE,,否
+170,Lindt Swiss luxury,饼干糕点,Lindt,INSUFFICIENT_INFO,,是
+171,Freeze-dried strawberry crisps,休闲零食,,EXCLUDED,糖超用户设定上限（Freeze-dried strawberry crisps sugar_g 为 46.670，高于个人关注的 糖 阈值）,否
+172,onetang potato chips,休闲零食,,INSUFFICIENT_INFO,,是
+173,mix 香辣鸡味脆脆条,休闲零食,VFOODS,EXCLUDED,钠超用户设定上限（mix 香辣鸡味脆脆条 sodium_mg 为 989.000，高于个人关注的 钠 阈值 550.000（规则 v1.1）,是
+174,Sihong Date Foods,糖果巧克力,,EXCLUDED,糖超用户设定上限（Sihong Date Foods sugar_g 为 32.143，高于个人关注的 糖 阈值 25.000（规则 v1）,否
+175,plum,饼干糕点,Hao Wei jia,INSUFFICIENT_INFO,,是
+176,奶油辣鸡肉味拌面,糖果巧克力,Buldak,EXCLUDED,钠超用户设定上限（奶油辣鸡肉味拌面 sodium_mg 为 1023.080，高于个人关注的 钠 阈值 550.000（规则 v1.1）。）,否
+177,Impacts mints,糖果巧克力,IMPACT MINTS,CANDIDATE,,否
+178,未命名产品-5060000231106,饼干糕点,,INSUFFICIENT_INFO,,是
+179,未命名产品-6973481600189,饼干糕点,,CANDIDATE,,否
+180,Crispy Tomato Noodle Snack,休闲零食,Master Kong,EXCLUDED,钠超用户设定上限（Crispy Tomato Noodle Snack sodium_mg 为 1081.818，高于个人关注的 钠 阈值）；糖超用户设定上限（Crispy Tomato Noodle Snack sugar_g 为 30.303，高于个人关注的 糖 阈值 25.）,否
+181,未命名产品-6974118870333,糖果巧克力,,INSUFFICIENT_INFO,,是
+182,Choco Chink Flapjack,糖果巧克力,RiceUp,CANDIDATE,,否
+183,士力架,饼干糕点,Snickers,INSUFFICIENT_INFO,,是
+184,薄荷味巧克力冰淇淋,饼干糕点,Dove x Wrigley’s Doublemint,INSUFFICIENT_INFO,,是
+185,酸辣素毛肚,休闲零食,Weilong Delicious,EXCLUDED,含关注致敏原：大豆；钠超用户设定上限（酸辣素毛肚 sodium_mg 为 1317.000，高于个人关注的 钠 阈值 550.000（规则 v1.1）。 仅为）,是
+186,经典香辣味大面筋辣条,肉类及调味面制品零食,Weilong Delicious,EXCLUDED,钠超用户设定上限（经典香辣味大面筋辣条 sodium_mg 为 1024.000，高于个人关注的 钠 阈值 550.000（规则 v1.1）,是
+187,сублимированные конфеты,糖果巧克力,Freeze dried candy,CANDIDATE,,否
+188,奶油椰蓉月饼,饼干糕点,杏花楼,INSUFFICIENT_INFO,,是
+189,绿豆蓉月饼,饼干糕点,杏花楼,INSUFFICIENT_INFO,,是
+190,五仁月饼,饼干糕点,杏花楼,INSUFFICIENT_INFO,,是
+191,鲜虾条,休闲零食,Mianjin Wangzi,EXCLUDED,含关注致敏原：大豆,否
+192,软乎乎奶角蛋糕,饼干糕点,七鲜烘焙,EXCLUDED,含关注致敏原：大豆,是
+193,魔法棒,休闲零食,Jiang Fa,EXCLUDED,含关注致敏原：大豆；钠超用户设定上限（魔法棒 sodium_mg 为 1413.000，高于个人关注的 钠 阈值 550.000（规则 v1.1）。 仅为个人）,是
+194,魔童闹海,休闲零食,俏老板,INSUFFICIENT_INFO,,是
+195,烈火牛肉,休闲零食,毛俊男,INSUFFICIENT_INFO,,是
+196,未命名产品-4810128010319,饼干糕点,Витьба,INSUFFICIENT_INFO,,是
+197,Fengkuangdayouyu,休闲零食,Jiang Fa,INSUFFICIENT_INFO,,是
+198,十蔬咸香脆饼干,饼干糕点,沃集鲜,INSUFFICIENT_INFO,,是
+199,爆米花,休闲零食,,INSUFFICIENT_INFO,,是
+200,High energy bar honey butter,糖果巧克力,BDH,INSUFFICIENT_INFO,,是
+201,菠萝蜜脆,糖果巧克力,德州禾氏兄弟食品有限公司,CANDIDATE,,否
+202,Chips Original Flavour,休闲零食,Fillimie,INSUFFICIENT_INFO,,是
+203,Potato Chips Pizza Flavour,休闲零食,Fillimie,INSUFFICIENT_INFO,,是
+204,Potato Chips Cheese Flavour,休闲零食,Fillimie,INSUFFICIENT_INFO,,是
+205,Potato Chips Hot & Spicy Flavour,休闲零食,Fillimie,INSUFFICIENT_INFO,,是
+206,Potato Chips Salt & Vinegar Flavour,休闲零食,Fillimie,INSUFFICIENT_INFO,,是
+207,Potato Chips Barbeque Flavour,休闲零食,Fillimie,INSUFFICIENT_INFO,,是
+208,小米锅巴 牛肉味,休闲零食,Amber,EXCLUDED,钠超用户设定上限（小米锅巴 牛肉味 sodium_mg 为 622.000，高于个人关注的 钠 阈值 550.000（规则 v1.1）。 ）,否
+209,大面筋 量贩装,休闲零食,Weilong Delicious,EXCLUDED,钠超用户设定上限（大面筋 量贩装 sodium_mg 为 2250.000，高于个人关注的 钠 阈值 550.000（规则 v1.1）。 ）,否
+210,乐事(Lay's)薯片 爱意满满礼盒630g 零食大礼包 混合口味零食 零食礼盒,,乐事,INSUFFICIENT_INFO,,是
