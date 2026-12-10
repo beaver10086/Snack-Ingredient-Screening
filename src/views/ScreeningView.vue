@@ -1,16 +1,38 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import SeverityBadge from '../components/SeverityBadge.vue'
-import { getInterpretRuns, getInterpretResults } from '../api'
+import { getInterpretRuns, getInterpretResults, runInterpret } from '../api'
 
 const runs = ref([])
 const results = ref([])
 const infoType = ref('全部类型')
+const runScope = ref('ALL')
+const runMsg = ref('')
+const running = ref(false)
 
 onMounted(async () => {
-  runs.value = await getInterpretRuns()
-  results.value = await getInterpretResults()
+  await refresh()
 })
+
+async function refresh() {
+  runs.value = await getInterpretRuns()
+  results.value = await getInterpretResults({ limit: 300 })
+}
+
+async function executeRun() {
+  if (running.value) return
+  running.value = true
+  runMsg.value = '正在执行解读引擎…'
+  try {
+    const res = await runInterpret({ scope: runScope.value })
+    runMsg.value = `解读完成：新批次 #${res.run?.id}，${res.run?.total_products} 个产品，${res.run?.hit_count} 条结果（${res.run?.rule_version}）`
+    await refresh()
+  } catch (e) {
+    runMsg.value = e.response?.data?.error || '执行失败，请确认后端服务与权限'
+  } finally {
+    running.value = false
+  }
+}
 
 const filtered = computed(() =>
   results.value.filter(r => infoType.value === '全部类型' || r.infoType === infoType.value)
@@ -24,14 +46,12 @@ const filtered = computed(() =>
       <span class="sub">FR-5 · 只输出客观事实 / 知识科普 / 个人提示三级（NFR-10）</span>
     </div>
     <div class="search-bar">
-      <select>
-        <option>全量产品</option><option>按品类</option><option>按单品</option><option>仅新增数据</option>
+      <select v-model="runScope">
+        <option value="ALL">全量产品（210 件）</option>
       </select>
-      <select>
-        <option>关注规则版本 v1.0</option>
-      </select>
-      <button class="btn btn-primary">▶ 执行解读</button>
+      <button class="btn btn-primary" :disabled="running" @click="executeRun">{{ running ? '执行中…' : '▶ 执行解读' }}</button>
     </div>
+    <div v-if="runMsg" class="detail-text" style="color:var(--primary)">{{ runMsg }}</div>
   </div>
 
   <div class="grid grid-2">

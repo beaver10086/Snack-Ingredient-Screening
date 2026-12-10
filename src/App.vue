@@ -2,41 +2,57 @@
 import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { NAV } from './router'
+import { login, logout, getMe, getToken, setToken } from './api'
 
 const route = useRoute()
 const router = useRouter()
 
-// 登录状态用 localStorage 模拟，接入数据库后改为后端会话校验
-const LOGIN_KEY = 'snack_admin_logged'
+// 阶段八：后端会话校验（PBKDF2 密码 + token），localStorage 只存 token
 const loggedIn = ref(false)
 const showLogin = ref(false)
 const loginUser = ref('')
 const loginPass = ref('')
 const loginError = ref('')
+const loginBusy = ref(false)
+const currentUser = ref(null)
 
-onMounted(() => {
-  loggedIn.value = localStorage.getItem(LOGIN_KEY) === '1'
+onMounted(async () => {
+  if (!getToken()) return
+  try {
+    const data = await getMe()
+    loggedIn.value = true
+    currentUser.value = data.user
+  } catch (e) {
+    setToken('') // token 失效，回到访客态
+  }
 })
 
 const pageTitle = computed(() => route.meta.title || '仪表盘')
 
-function doLogin() {
-  if (loginUser.value.trim() === 'analyst' && loginPass.value === '123456') {
+async function doLogin() {
+  if (loginBusy.value) return
+  loginBusy.value = true
+  loginError.value = ''
+  try {
+    const data = await login(loginUser.value.trim(), loginPass.value)
+    setToken(data.token)
+    currentUser.value = data.user
     loggedIn.value = true
-    localStorage.setItem(LOGIN_KEY, '1')
     showLogin.value = false
-    loginError.value = ''
     loginUser.value = ''
     loginPass.value = ''
     router.push('/dashboard')
-  } else {
-    loginError.value = '账号或密码不正确（演示账号：analyst / 123456）'
+  } catch (e) {
+    loginError.value = e.response?.data?.error || '无法连接后端服务，请确认已启动'
+  } finally {
+    loginBusy.value = false
   }
 }
 
-function doLogout() {
+async function doLogout() {
+  try { await logout() } catch (e) { /* 后端不可达也允许本地退出 */ }
   loggedIn.value = false
-  localStorage.removeItem(LOGIN_KEY)
+  currentUser.value = null
   router.push('/')
 }
 </script>
@@ -96,7 +112,7 @@ function doLogout() {
       <header class="topbar">
         <h1>{{ pageTitle }}</h1>
         <div class="topbar-right">
-          <span class="user-badge">👤 分析员</span>
+          <span class="user-badge">👤 {{ currentUser?.nickname || '分析员' }}（{{ currentUser?.role_code || '—' }}）</span>
           <button class="btn-logout" @click="doLogout">退出登录</button>
         </div>
       </header>
@@ -116,9 +132,9 @@ function doLogout() {
       <div v-if="loginError" class="modal-error">{{ loginError }}</div>
       <div class="modal-actions">
         <button class="btn" @click="showLogin = false">取消</button>
-        <button class="btn btn-primary" @click="doLogin">登录</button>
+        <button class="btn btn-primary" :disabled="loginBusy" @click="doLogin">{{ loginBusy ? '登录中…' : '登录' }}</button>
       </div>
-      <div class="modal-hint">演示账号：analyst　密码：123456（本阶段前端模拟，待接入数据库校验）</div>
+      <div class="modal-hint">演示账号：analyst / 123456（只读）· admin / admin123（可写）· data_ops / ops123（可写）<br>密码经 PBKDF2 哈希存于数据库，由后端校验</div>
     </div>
   </div>
 </template>

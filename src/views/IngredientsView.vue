@@ -1,14 +1,35 @@
 <script setup>
 import { ref, onMounted } from 'vue'
 import SeverityBadge from '../components/SeverityBadge.vue'
-import { getAdditives, getPendingIngredients } from '../api'
+import { getAdditives, getPendingIngredients, manualConfirm } from '../api'
 
 const additives = ref([])
 const pending = ref([])
+const showForm = ref(false)
+const confirmLabelId = ref('')
+const confirmText = ref('')
+const confirmSource = ref('')
+const confirmMsg = ref('')
 onMounted(async () => {
   additives.value = await getAdditives()
   pending.value = await getPendingIngredients()
 })
+
+async function submitManual() {
+  confirmMsg.value = ''
+  try {
+    const res = await manualConfirm({
+      label_id: Number(confirmLabelId.value),
+      ingredient_text: confirmText.value.trim(),
+      source_url: confirmSource.value.trim(),
+    })
+    confirmMsg.value = `标签 #${res.label_id} 配料已回写，操作记入审计日志`
+    showForm.value = false
+    confirmLabelId.value = ''; confirmText.value = ''; confirmSource.value = ''
+  } catch (e) {
+    confirmMsg.value = e.response?.data?.error || '回写失败，请确认后端与可写权限'
+  }
+}
 </script>
 
 <template>
@@ -42,7 +63,17 @@ onMounted(async () => {
     </div>
 
     <div class="card">
-      <div class="card-title">待人工确认队列 <span class="sub">FR-3.6 · 确认后沉淀入别名词典</span></div>
+      <div class="card-title">待人工确认队列 <span class="sub">FR-3.6 · 确认后沉淀入别名词典</span>
+        <button class="btn btn-sm" style="float:right" @click="showForm = !showForm">人工补录</button>
+      </div>
+      <div v-if="showForm" style="margin:8px 0;padding:10px;border:1px solid var(--border);border-radius:6px">
+        <div class="detail-text" style="margin-bottom:6px">按 FR-2.7：仅回填配料为空的标签，来源 URL 全程留痕。</div>
+        <input v-model="confirmLabelId" placeholder="label_id（如 118）" style="max-width:130px">
+        <input v-model="confirmText" placeholder="配料原文" style="max-width:240px">
+        <input v-model="confirmSource" placeholder="来源 URL（可选）" style="max-width:180px">
+        <button class="btn btn-primary btn-sm" @click="submitManual">提交回写</button>
+      </div>
+      <div v-if="confirmMsg" class="detail-text" style="color:var(--primary)">{{ confirmMsg }}</div>
       <table>
         <thead><tr><th>原文片段</th><th>出现次数</th><th>猜测映射</th><th>操作</th></tr></thead>
         <tbody>
