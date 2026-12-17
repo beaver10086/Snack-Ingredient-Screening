@@ -313,7 +313,9 @@ INFO_CN = INFO_TYPE_CN
 
 
 def build_interpret_results(run_id=None, info_type=None, limit=300, offset=0):
-    where = ["i.deleted=0"]
+    # i.deleted：结果行软删；p.deleted：产品若被软删（如数据治理剔除的空壳/低质产品），
+    # 其历史解读结果仍留在库里做证据，但不在任何批次视图中展示。
+    where = ["i.deleted=0", "p.deleted=0"]
     if run_id:
         where.append(f"i.run_id={int(run_id)}")
     if info_type:

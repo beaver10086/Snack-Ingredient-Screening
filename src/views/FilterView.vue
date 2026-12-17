@@ -68,17 +68,18 @@ function judge(p) {
     }
   }
 
-  // 控糖：数值缺失 → 信息不足；超阈值 → 不适合
+  // 控糖（按碳水化合物计）：国标不强制标糖，糖缺失时以碳水化合物数值代替判断
   if (lowSugar.value) {
-    const v = p.nutritionNum && p.nutritionNum.sugar
+    const num = p.nutritionNum || {}
+    const v = num.sugar != null ? num.sugar : num.carbs   // 糖缺失 → 用碳水
     if (v == null) {
       unknown = true
-      reasons.push({ level: 'miss', text: '营养成分表未提供糖含量，无法判断' })
+      reasons.push({ level: 'miss', text: '未提供糖/碳水化合物含量，无法判断' })
     } else if (v > sugarLimit.value) {
       unfit = true
-      reasons.push({ level: 'hit', text: `糖 ${v} g/100g，高于您设定的 ${sugarLimit.value} g` })
+      reasons.push({ level: 'hit', text: `糖（碳水化合物）${v} g/100g，高于您设定的 ${sugarLimit.value} g` })
     } else {
-      reasons.push({ level: 'ok', text: `糖 ${v} g/100g，符合您的设定` })
+      reasons.push({ level: 'ok', text: `糖（碳水化合物）${v} g/100g，符合您的设定` })
     }
   }
 
@@ -122,7 +123,7 @@ const compareProducts = computed(() => compare.value.map(id => results.value.fin
   <!-- 前台 Hero：三步说明，免登录 -->
   <div class="hero">
     <h2>找到适合你的零食</h2>
-    <p>根据你的过敏原和控糖控钠需求，从公开标签数据中筛选产品。无需登录，几步就能看懂"为什么适合我"。</p>
+    <p>根据你的过敏原和控糖（按碳水化合物计）控钠需求，从公开标签数据中筛选产品。无需登录，几步就能看懂"为什么适合我"。</p>
     <div class="steps">
       <span class="step">① 选择你的饮食需求</span>
       <span class="step">② 一键筛选</span>
@@ -153,14 +154,14 @@ const compareProducts = computed(() => compare.value.map(id => results.value.fin
           <input type="checkbox" v-model="lowSodium" style="accent-color:var(--primary)"> 控钠
         </label>
         <label class="check-chip" :class="{ checked: lowSugar }">
-          <input type="checkbox" v-model="lowSugar" style="accent-color:var(--primary)"> 控糖
+          <input type="checkbox" v-model="lowSugar" style="accent-color:var(--primary)"> 控糖（碳水化合物）
         </label>
       </div>
       <div class="threshold-row">
         <label>钠 ≤ <input type="number" v-model.number="sodiumLimit" min="0"> mg/100g</label>
-        <label>糖 ≤ <input type="number" v-model.number="sugarLimit" min="0"> g/100g</label>
+        <label>糖（碳水化合物）≤ <input type="number" v-model.number="sugarLimit" min="0"> g/100g</label>
       </div>
-      <div class="detail-text">阈值由你自己设定，系统只做数值比较，不替你判断是否健康。未标注营养数据的产品会归入"信息不足"。</div>
+      <div class="detail-text">阈值由你自己设定，系统只做数值比较，不替你判断是否健康。国标不强制标注"糖"，因此糖缺失时按"碳水化合物"数值代替判断（碳水 ≥ 糖，属保守口径）；两者都没有的产品归入"信息不足"。</div>
     </div>
   </div>
 
@@ -201,7 +202,7 @@ const compareProducts = computed(() => compare.value.map(id => results.value.fin
           </button>
           <div v-if="expanded.has(p.id)" class="detail-text" style="margin-top:8px">
             <b>配料表（标签原文）：</b>{{ p.ingredients }}<br>
-            <b>营养成分：</b>能量 {{ p.nutrition.energy }} · 脂肪 {{ p.nutrition.fat }} · 碳水 {{ p.nutrition.carbs }} · 钠 {{ p.nutrition.sodium }}<br>
+            <b>营养成分：</b>能量 {{ p.nutrition.energy }} · 脂肪 {{ p.nutrition.fat }} · 碳水 {{ p.nutrition.carbs }} · 糖（碳水化合物）{{ p.nutritionNum.sugar == null ? p.nutrition.carbs : p.nutritionNum.sugar + ' g' }} · 钠 {{ p.nutrition.sodium }}<br>
             <b>添加剂说明：</b>
             <template v-if="p.additives.length">
               <span v-for="(a, i) in p.additives" :key="i">{{ a }}<span v-if="additiveKnowledge(a)">—— {{ additiveKnowledge(a) }}</span><span v-if="i < p.additives.length - 1">；</span></span>
@@ -223,7 +224,7 @@ const compareProducts = computed(() => compare.value.map(id => results.value.fin
           <tr><td>品牌 / 品类</td><td v-for="p in compareProducts" :key="p.id">{{ p.brand }} · {{ p.category }}</td></tr>
           <tr><td>过敏原提示</td><td v-for="p in compareProducts" :key="p.id">{{ p.allergenLabeled ? (p.allergens.join('、') || '未标示') : '标签未标注' }}</td></tr>
           <tr><td>钠</td><td v-for="p in compareProducts" :key="p.id">{{ p.nutrition.sodium }}</td></tr>
-          <tr><td>糖</td><td v-for="p in compareProducts" :key="p.id">{{ p.nutritionNum.sugar == null ? '未标注' : p.nutritionNum.sugar + ' g/100g' }}</td></tr>
+          <tr><td>糖（碳水化合物）</td><td v-for="p in compareProducts" :key="p.id">{{ (p.nutritionNum.sugar != null ? p.nutritionNum.sugar : p.nutritionNum.carbs) == null ? '未标注' : (p.nutritionNum.sugar != null ? p.nutritionNum.sugar : p.nutritionNum.carbs) + ' g/100g' }}</td></tr>
           <tr><td>添加剂</td><td v-for="p in compareProducts" :key="p.id">{{ p.additives.join('、') || '无' }}</td></tr>
         </tbody>
       </table>

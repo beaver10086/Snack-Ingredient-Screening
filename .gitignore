@@ -12,6 +12,10 @@ database/manual_apply_generated.sql
 database/engineering_evidence/backup_full.sql
 # 解析器生成的 SQL（可重跑生成，不入版本库）
 database/parse_generated.sql
+# 操作前数据库备份（体积大、仅本地回退用，不入版本库）
+database/backup_before_*.sql
+# Office 临时锁文件
+database/~$*.xlsx
 # Excel 生成中间目录、空模板备份（交付物是填好的 xlsx 本身）
 database/.人工配料补录清单.ref/
 database/人工配料补录工作清单_空模板备份.xlsx

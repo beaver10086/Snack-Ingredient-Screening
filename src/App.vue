@@ -24,6 +24,7 @@ onMounted(async () => {
     currentUser.value = data.user
   } catch (e) {
     setToken('') // token 失效，回到访客态
+    if (route.meta.admin) router.push('/filter') // 路由同步回访客页，避免布局与路由错乱
   }
 })
 

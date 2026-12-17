@@ -359,6 +359,7 @@ CREATE TABLE IF NOT EXISTS `biz_interpret_result` (
   `deleted` TINYINT(1) NOT NULL DEFAULT 0 COMMENT '删除标志(0未删除 1已删除)',
   PRIMARY KEY (`id`),
   KEY `idx_ir_run_type` (`run_id`, `info_type`),
+  KEY `idx_ir_q3` (`run_id`, `info_type`, `conclusion_state`) COMMENT '覆盖Q3聚合查询WHERE+GROUP BY，消除Using temporary(阶段十优化)',
   KEY `idx_ir_product` (`product_id`),
   KEY `idx_ir_rule` (`rule_id`),
   KEY `idx_ir_additive` (`additive_id`),

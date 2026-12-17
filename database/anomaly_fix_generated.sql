@@ -1,0 +1,47 @@
+-- 数据异常核对表回写，由 crawler/apply_anomaly_fix.py 生成
+START TRANSACTION;
+
+UPDATE biz_label_nutrition SET energy_kj=1381,update_time=NOW() WHERE label_id=119;
+UPDATE biz_label_nutrition SET sodium_mg=325,update_time=NOW() WHERE label_id=122;
+UPDATE biz_label_nutrition SET sodium_mg=173,update_time=NOW() WHERE label_id=132;
+UPDATE biz_label_nutrition SET sodium_mg=350,update_time=NOW() WHERE label_id=138;
+UPDATE biz_label_nutrition SET sodium_mg=5.2,update_time=NOW() WHERE label_id=167;
+UPDATE biz_label_nutrition SET sodium_mg=5,update_time=NOW() WHERE label_id=168;
+UPDATE biz_label_nutrition SET sodium_mg=5,update_time=NOW() WHERE label_id=170;
+UPDATE biz_label_nutrition SET sodium_mg=5,update_time=NOW() WHERE label_id=182;
+UPDATE biz_product SET product_name='巧乐思咖啡豆黑巧克力',update_time=NOW() WHERE id=84;
+UPDATE biz_product SET product_name='良品铺子每日坚果300g',update_time=NOW() WHERE id=105;
+UPDATE biz_label_nutrition SET energy_kj=2789,update_time=NOW() WHERE label_id=208;
+UPDATE biz_product SET product_name='天虹坚果超级工厂原味核桃仁（800g罐装）',update_time=NOW() WHERE id=125;
+UPDATE biz_label_nutrition SET sodium_mg=800,update_time=NOW() WHERE label_id=233;
+UPDATE biz_label_nutrition SET sodium_mg=676,update_time=NOW() WHERE label_id=249;
+UPDATE biz_label_nutrition SET sodium_mg=650,update_time=NOW() WHERE label_id=257;
+UPDATE biz_label_nutrition SET sodium_mg=420,update_time=NOW() WHERE label_id=268;
+UPDATE biz_label_nutrition SET energy_kj=2720,update_time=NOW() WHERE label_id=271;
+UPDATE biz_label_nutrition SET sugar_g=80,update_time=NOW() WHERE label_id=279;
+UPDATE biz_label_nutrition SET energy_kj=1780,update_time=NOW() WHERE label_id=292;
+UPDATE biz_label_nutrition SET sugar_g=5.3,sodium_mg=667,carbs_g=62.7,update_time=NOW() WHERE label_id=293;
+UPDATE biz_product SET product_name='俄式饼干糕点',update_time=NOW() WHERE id=196;
+INSERT INTO sys_operation_log (user_id,action,target_table,target_id,detail,create_time) VALUES (1,'ANOMALY_FIX','biz_product',17,'供能矛盾→改能量为估算自洽值1381kJ｜无来源网址',NOW());
+INSERT INTO sys_operation_log (user_id,action,target_table,target_id,detail,create_time) VALUES (1,'ANOMALY_FIX','biz_product',20,'钠0.133→325mg｜无来源网址',NOW());
+INSERT INTO sys_operation_log (user_id,action,target_table,target_id,detail,create_time) VALUES (1,'ANOMALY_FIX','biz_product',30,'钠0→173mg｜无来源网址',NOW());
+INSERT INTO sys_operation_log (user_id,action,target_table,target_id,detail,create_time) VALUES (1,'ANOMALY_FIX','biz_product',36,'钠0.1→350mg｜无来源网址',NOW());
+INSERT INTO sys_operation_log (user_id,action,target_table,target_id,detail,create_time) VALUES (1,'ANOMALY_FIX','biz_product',65,'钠0→5.2mg｜无来源网址',NOW());
+INSERT INTO sys_operation_log (user_id,action,target_table,target_id,detail,create_time) VALUES (1,'ANOMALY_FIX','biz_product',66,'钠0→5mg｜无来源网址',NOW());
+INSERT INTO sys_operation_log (user_id,action,target_table,target_id,detail,create_time) VALUES (1,'ANOMALY_FIX','biz_product',68,'钠0→5mg｜无来源网址',NOW());
+INSERT INTO sys_operation_log (user_id,action,target_table,target_id,detail,create_time) VALUES (1,'ANOMALY_FIX','biz_product',80,'钠0→5mg｜无来源网址',NOW());
+INSERT INTO sys_operation_log (user_id,action,target_table,target_id,detail,create_time) VALUES (1,'ANOMALY_FIX','biz_product',84,'产品名去占位→正式品名｜无来源网址',NOW());
+INSERT INTO sys_operation_log (user_id,action,target_table,target_id,detail,create_time) VALUES (1,'ANOMALY_FIX','biz_product',105,'产品名去占位→正式品名｜无来源网址',NOW());
+INSERT INTO sys_operation_log (user_id,action,target_table,target_id,detail,create_time) VALUES (1,'ANOMALY_FIX','biz_product',106,'能量3147→2789kJ｜无来源网址',NOW());
+INSERT INTO sys_operation_log (user_id,action,target_table,target_id,detail,create_time) VALUES (1,'ANOMALY_FIX','biz_product',125,'混合描述→取产品名；『配料表只有核桃』为说明，原配料已含核桃仁100%不改；钠为0按纯核桃保留｜无来源网址',NOW());
+INSERT INTO sys_operation_log (user_id,action,target_table,target_id,detail,create_time) VALUES (1,'ANOMALY_FIX','biz_product',131,'钠211600→800mg｜无来源网址',NOW());
+INSERT INTO sys_operation_log (user_id,action,target_table,target_id,detail,create_time) VALUES (1,'ANOMALY_FIX','biz_product',147,'钠0.676→676mg｜无来源网址',NOW());
+INSERT INTO sys_operation_log (user_id,action,target_table,target_id,detail,create_time) VALUES (1,'ANOMALY_FIX','biz_product',155,'钠0→650mg｜无来源网址',NOW());
+INSERT INTO sys_operation_log (user_id,action,target_table,target_id,detail,create_time) VALUES (1,'ANOMALY_FIX','biz_product',166,'钠0→420mg｜无来源网址',NOW());
+INSERT INTO sys_operation_log (user_id,action,target_table,target_id,detail,create_time) VALUES (1,'ANOMALY_FIX','biz_product',169,'能量1→2720kJ（配料外文未提供中文，不改配料）｜无来源网址',NOW());
+INSERT INTO sys_operation_log (user_id,action,target_table,target_id,detail,create_time) VALUES (1,'ANOMALY_FIX','biz_product',177,'填『含糖量80g/100g』→糖0.1→80g（不是配料，改营养）｜无来源网址',NOW());
+INSERT INTO sys_operation_log (user_id,action,target_table,target_id,detail,create_time) VALUES (1,'ANOMALY_FIX','biz_product',190,'供能矛盾→能量377→1780kJ｜无来源网址',NOW());
+INSERT INTO sys_operation_log (user_id,action,target_table,target_id,detail,create_time) VALUES (1,'ANOMALY_FIX','biz_product',191,'一填三字段：糖5.3g/钠667mg/碳水62.7g｜无来源网址',NOW());
+INSERT INTO sys_operation_log (user_id,action,target_table,target_id,detail,create_time) VALUES (1,'ANOMALY_FIX','biz_product',196,'产品名去占位→正式品名｜无来源网址',NOW());
+
+COMMIT;

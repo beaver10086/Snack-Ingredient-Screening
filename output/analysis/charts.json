@@ -2,27 +2,27 @@
   "category": [
     {
       "label": "饼干糕点",
-      "value": 91,
+      "value": 83,
       "color": "#378ADD"
     },
     {
       "label": "糖果巧克力",
-      "value": 37,
+      "value": 33,
       "color": "#1D9E75"
     },
     {
       "label": "膨化食品",
-      "value": 30,
+      "value": 29,
       "color": "#7F77DD"
     },
     {
-      "label": "休闲零食",
-      "value": 25,
+      "label": "坚果炒货",
+      "value": 21,
       "color": "#BA7517"
     },
     {
-      "label": "坚果炒货",
-      "value": 24,
+      "label": "休闲零食",
+      "value": 15,
       "color": "#D85A30"
     },
     {
@@ -39,53 +39,53 @@
   "topAdditives": [
     {
       "label": "大豆磷脂",
-      "value": 29
+      "value": 36
     },
     {
       "label": "碳酸氢钠",
-      "value": 29
+      "value": 32
     },
     {
       "label": "柠檬酸",
-      "value": 27
+      "value": 30
     },
     {
       "label": "碳酸氢铵",
-      "value": 20
+      "value": 23
     },
     {
       "label": "5'-呈味核苷酸二钠",
-      "value": 14
+      "value": 17
     },
     {
       "label": "谷氨酸钠",
-      "value": 13
+      "value": 15
     },
     {
       "label": "特丁基对苯二酚",
-      "value": 11
-    },
-    {
-      "label": "山梨糖醇",
-      "value": 9
-    },
-    {
-      "label": "三氯蔗糖",
-      "value": 8
+      "value": 13
     },
     {
       "label": "双甘油脂肪酸酯",
-      "value": 8
+      "value": 12
+    },
+    {
+      "label": "三氯蔗糖",
+      "value": 10
+    },
+    {
+      "label": "辣椒红",
+      "value": 10
     }
   ],
   "dataQuality": [
     {
       "label": "配料表非空",
-      "value": 73.5
+      "value": 81.5
     },
     {
       "label": "致敏原标注",
-      "value": 45.0
+      "value": 80.6
     },
     {
       "label": "采纳标签",
@@ -93,7 +93,7 @@
     },
     {
       "label": "解析映射成功率",
-      "value": 96.1
+      "value": 91.0
     }
   ],
   "nutrition": {
@@ -101,93 +101,93 @@
       "bands": [
         {
           "label": "0-200",
-          "value": 70
+          "value": 78
         },
         {
           "label": "200-400",
-          "value": 37
+          "value": 44
         },
         {
           "label": "400-600",
-          "value": 12
+          "value": 14
         },
         {
           "label": "600-800",
-          "value": 12
+          "value": 16
         },
         {
           "label": "800+",
-          "value": 20
+          "value": 24
         }
       ],
-      "null_count": 59
+      "null_count": 34
     },
     "sugar_g": {
       "bands": [
         {
           "label": "0-5",
-          "value": 29
+          "value": 19
         },
         {
           "label": "5-15",
-          "value": 12
+          "value": 20
         },
         {
           "label": "15-25",
-          "value": 11
+          "value": 20
         },
         {
           "label": "25-40",
-          "value": 16
+          "value": 25
         },
         {
           "label": "40+",
-          "value": 27
+          "value": 83
         }
       ],
-      "null_count": 115
+      "null_count": 43
     },
     "carbs_g": {
       "bands": [
         {
           "label": "0-20",
-          "value": 17
+          "value": 19
         },
         {
           "label": "20-40",
-          "value": 13
+          "value": 16
         },
         {
           "label": "40-60",
-          "value": 53
+          "value": 58
         },
         {
           "label": "60-80",
-          "value": 57
+          "value": 64
         },
         {
           "label": "80+",
-          "value": 14
+          "value": 19
         }
       ],
-      "null_count": 56
+      "null_count": 34
     }
   },
   "sourceQuality": [
     {
       "label": "Open Food Facts",
       "products": 209,
-      "ingredient_pct": 73.7,
-      "allergen_pct": 45.0,
+      "ingredient_pct": 81.3,
+      "allergen_pct": 80.4,
       "nutrition_pct": 100.0
     },
     {
       "label": "电商公开详情页",
       "products": 2,
-      "ingredient_pct": 50.0,
-      "allergen_pct": 50.0,
+      "ingredient_pct": 100.0,
+      "allergen_pct": 100.0,
       "nutrition_pct": 100.0
     }
   ],
-  "generated_at": "2026-12-10T12:57:52"
+  "generated_at": "2026-12-17T08:56:30"
 }

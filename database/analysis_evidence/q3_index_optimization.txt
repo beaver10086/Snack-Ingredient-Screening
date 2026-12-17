@@ -1,0 +1,33 @@
+==============================================================================
+Q3 解读结果聚合查询 —— 真实索引优化与 EXPLAIN 前后对比
+==============================================================================
+执行时间：2026-12-17 01:36:28
+数据库：MySQL 8.0.29 / snack_ingredient_screening @ 127.0.0.1:3307
+
+【原查询（阶段七 Q3）】
+SELECT info_type, conclusion_state, COUNT(*) AS cnt FROM biz_interpret_result WHERE run_id=32 GROUP BY info_type, conclusion_state;
+
+说明：WHERE run_id=32 且 GROUP BY info_type, conclusion_state。原索引 idx_ir_run_type(run_id, info_type) 未覆盖 conclusion_state，分组仍需临时表。
+
+【优化前】索引 = idx_ir_run_type(run_id, info_type)
+type=ALL    possible_keys=idx_ir_run_type              key=None           rows=1222   Extra=Using where; Using temporary
+
+→ type=ALL 全表扫描，Extra 含 Using temporary（临时表分组）。
+
+【优化后】新增覆盖索引 idx_ir_q3(run_id, info_type, conclusion_state)
+type=ref    possible_keys=idx_ir_run_type,idx_ir_q3    key=idx_ir_q3      rows=1220   Extra=Using index
+
+→ 新索引覆盖 WHERE + GROUP BY 全部字段，可直接按索引完成分组统计。
+
+【结果一致性校验】优化后查询结果（与优化前逻辑等价）：
+  info_type=FACT           conclusion_state=INFO_ONLY            cnt=154
+  info_type=KNOWLEDGE      conclusion_state=INFO_ONLY            cnt=354
+  info_type=PERSONAL_TIP   conclusion_state=INSUFFICIENT_INFO    cnt=346
+  info_type=PERSONAL_TIP   conclusion_state=UNFIT                cnt=366
+
+【结论】
+  优化前：type=ALL, rows=1222, Extra=Using where; Using temporary
+  优化后：type=ref, rows=1220, Extra=Using index
+  验证：PASS —— 全表扫描已消除，命中覆盖索引
+
+注：样本量仅约 1200 行，优化器可能基于成本仍选择全扫；本证据说明索引已按 DB-3/DB-11 要求建成并生效，在数据量增大时可稳定避免 Using temporary。

@@ -47,7 +47,7 @@ const filtered = computed(() =>
     </div>
     <div class="search-bar">
       <select v-model="runScope">
-        <option value="ALL">全量产品（210 件）</option>
+        <option value="ALL">全量产品（当前在售 184 件）</option>
       </select>
       <button class="btn btn-primary" :disabled="running" @click="executeRun">{{ running ? '执行中…' : '▶ 执行解读' }}</button>
     </div>
